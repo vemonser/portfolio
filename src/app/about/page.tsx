@@ -58,12 +58,11 @@ export default function AboutPage() {
               </TextReveal>
             ))}
           </div>
-        </div>
 
-        {/* The portrait now exists; the facts column keeps its second edge. */}
-        <div className="lg:col-span-4 lg:col-start-9">
-          <PortraitFigure />
-          <aside aria-label="At a glance" className="border-t border-[var(--line-hairline)]">
+          <aside
+            aria-label="At a glance"
+            className="mt-[var(--space-6)] border-t border-[var(--line-hairline)]"
+          >
             <dl className="m-0 flex flex-col">
               <div className="flex items-baseline justify-between gap-[var(--space-2)] border-b border-[var(--line-hairline)] py-[var(--space-2)]">
                 <dt className="ui-label m-0">
@@ -106,6 +105,12 @@ export default function AboutPage() {
               </div>
             ) : null}
           </aside>
+        </div>
+
+        {/* The portrait is the right column's only child and sticks on desktop,
+            so the facts never leave a dead area under the paragraphs. */}
+        <div className="lg:col-span-4 lg:col-start-9 lg:sticky lg:top-[var(--space-4)]">
+          <PortraitFigure />
         </div>
       </div>
 
