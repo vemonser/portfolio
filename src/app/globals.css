@@ -435,6 +435,11 @@ html.lenis body {
   color: var(--color-ink);
 }
 
+/* Active on /contact: the pill's border carries the state; the dot stays lime. */
+.header-cta[data-active="true"] {
+  border-color: var(--color-lime);
+}
+
 .header-cta__dot {
   width: 6px;
   height: 6px;
@@ -593,15 +598,18 @@ html.lenis body {
 
   .site-header {
     gap: var(--space-1);
-    padding-inline-end: calc(var(--gutter) + 4.5rem);
+    padding-inline-end: calc(var(--gutter) + 4.5rem + var(--space-2));
   }
 
   .site-header__actions {
     gap: 0;
   }
 
+  /* The CTA stays visible on phones, sized to sit next to the menu control. */
   .header-cta {
-    display: none;
+    display: inline-flex;
+    min-block-size: 44px;
+    padding-inline: var(--space-2);
   }
 }
 
