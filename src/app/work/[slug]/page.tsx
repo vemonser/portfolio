@@ -71,7 +71,7 @@ export default async function ProjectPage({ params }: Props) {
         />
         <header>
           <div className="chapter-open">
-          <ChapterLabel index={1}>{copy.project.caseStudy}</ChapterLabel>
+          <ChapterLabel>{copy.project.caseStudy}</ChapterLabel>
 
           <PageTitle>
             <TextReveal as="h1" className={`${displayTitle} mt-[var(--space-2)]`}>
@@ -159,7 +159,7 @@ export default async function ProjectPage({ params }: Props) {
                 {formatNumber(index + 1, { pad: 2 })}
               </span>
 
-              <TextReveal as="h2" className="mb-[0.9rem] mt-[var(--space-2)] font-display text-display-3 font-semibold">
+              <TextReveal as="h2" className="mb-[0.9rem] mt-[var(--space-2)] font-display text-display-3 font-semibold uppercase">
                 {section.heading}
               </TextReveal>
 

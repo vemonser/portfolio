@@ -14,8 +14,10 @@ type Props = {
  * The number is decorative — the label alone carries meaning — but it is the
  * page's rhythm device, so it must not be a generic bullet.
  *
- * A repeat of a chapter (the closing Contact block) passes no index: the same
- * chapter cannot have two numbers.
+ * The chapter number is a stable identity, not a per-page counter: Intro is
+ * 01, Work 02, About 03, Contact 04, on whatever page they appear. The closing
+ * Contact block and the Contact page are the same chapter (04), so they never
+ * show two different numbers for one chapter.
  */
 export default function ChapterLabel({ index, children }: Props) {
   return (

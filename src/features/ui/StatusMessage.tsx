@@ -16,7 +16,7 @@ export default function StatusMessage({ kind, children }: Props) {
   return (
     <p
       data-form-status={kind}
-      className={`m-0 flex flex-wrap items-baseline gap-x-[0.5rem] gap-y-[0.35rem] border-s-2 ps-[var(--space-2)] text-t-16 leading-[1.65] ${
+      className={`m-0 flex flex-wrap items-baseline gap-x-[var(--space-1)] gap-y-[var(--space-1)] border-s-2 ps-[var(--space-2)] text-t-16 leading-[1.65] ${
         error ? "border-lime text-bone" : "border-forest text-fg"
       }`}
     >

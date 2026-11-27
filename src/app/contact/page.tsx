@@ -28,7 +28,7 @@ export default function ContactPage() {
       className={`${chapterFrame} section-pad`}
     >
       <div className="chapter-open">
-        <ChapterLabel index={4}>{contact.label}</ChapterLabel>
+        <ChapterLabel index={3}>{contact.label}</ChapterLabel>
 
         <PageTitle>
           <TextReveal as="h1" className={`${displayStatement} mt-[var(--space-3)]`}>
@@ -51,7 +51,7 @@ export default function ContactPage() {
           </TextReveal>
 
           <dl className="m-0 mt-[var(--space-4)] flex flex-col gap-[var(--space-4)]">
-            <div className="flex flex-col gap-[0.4rem] border-t border-[var(--line-hairline)] pt-[var(--space-2)]">
+            <div className="flex flex-col gap-[var(--space-1)] border-t border-[var(--line-hairline)] pt-[var(--space-2)]">
               <dt className="ui-label">
                 <TextReveal as="span" split="words">{contact.emailLabel}</TextReveal>
               </dt>
@@ -66,7 +66,7 @@ export default function ContactPage() {
               </dd>
             </div>
 
-            <div className="flex flex-col gap-[0.4rem] border-t border-[var(--line-hairline)] pt-[var(--space-2)]">
+            <div className="flex flex-col gap-[var(--space-1)] border-t border-[var(--line-hairline)] pt-[var(--space-2)]">
               <dt className="ui-label">
                 <TextReveal as="span" split="words">{contact.phoneLabel}</TextReveal>
               </dt>

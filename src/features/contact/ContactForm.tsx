@@ -22,7 +22,7 @@ type Props = {
 };
 
 const controlClasses =
-  "w-full rounded-none border-0 border-b border-bone/30 bg-transparent px-2 py-[0.95rem] font-body text-t-20 text-bone transition-colors duration-300 focus:border-lime aria-[invalid=true]:border-lime";
+  "w-full rounded-none border-0 border-b border-bone/30 bg-transparent px-2 py-[var(--space-2)] font-body text-t-20 text-bone transition-colors duration-300 focus:border-lime aria-[invalid=true]:border-lime";
 
 /**
  * Contact form. Values are controlled, so an invalid submission keeps every

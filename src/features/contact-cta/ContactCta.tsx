@@ -20,7 +20,7 @@ export default function ContactCta() {
       className="page-shell section-pad border-t border-[var(--line-hairline)]"
     >
       <div>
-        <ChapterLabel>{cta.label}</ChapterLabel>
+        <ChapterLabel index={3}>{cta.label}</ChapterLabel>
 
         <TextReveal
           id="cta-title"
@@ -34,7 +34,7 @@ export default function ContactCta() {
       <div className="mt-[var(--space-5)] grid items-start gap-[var(--space-4)] md:grid-cols-[minmax(0,1fr)_auto] md:gap-[var(--space-6)]">
         <div>
           <dl className="m-0 flex flex-col gap-[var(--space-3)]">
-            <div className="flex flex-col gap-[0.35rem] border-t border-[var(--line-hairline)] pt-[var(--space-2)]">
+            <div className="flex flex-col gap-[var(--space-1)] border-t border-[var(--line-hairline)] pt-[var(--space-2)]">
               <dt className="ui-label">
                 <TextReveal as="span" split="words">
                   {cta.emailLabel}
@@ -51,7 +51,7 @@ export default function ContactCta() {
               </dd>
             </div>
 
-            <div className="flex flex-col gap-[0.35rem] border-t border-[var(--line-hairline)] pt-[var(--space-2)]">
+            <div className="flex flex-col gap-[var(--space-1)] border-t border-[var(--line-hairline)] pt-[var(--space-2)]">
               <dt className="ui-label">
                 <TextReveal as="span" split="words">
                   {cta.phoneLabel}

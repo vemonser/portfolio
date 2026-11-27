@@ -39,7 +39,7 @@ export default function Field({
     .join(" ");
 
   return (
-    <div className="flex flex-col gap-[0.55rem]">
+    <div className="flex flex-col gap-[var(--space-1)]">
       <label htmlFor={id} className="ui-label">
         {label}
       </label>

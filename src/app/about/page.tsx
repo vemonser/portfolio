@@ -28,7 +28,7 @@ export default function AboutPage() {
       className={`${chapterFrame} section-pad`}
     >
       <div className="chapter-open">
-        <ChapterLabel index={3}>{copy.about.label}</ChapterLabel>
+        <ChapterLabel index={2}>{copy.about.label}</ChapterLabel>
 
         <PageTitle>
           <TextReveal as="h1" className={`${displayTitle} mt-[var(--space-3)]`}>
@@ -78,7 +78,7 @@ export default function AboutPage() {
                 <dt className="ui-label m-0">
                   <TextReveal as="span" split="words">Status</TextReveal>
                 </dt>
-                <dd className="m-0 inline-flex items-center gap-[0.45rem] text-t-16">
+                <dd className="m-0 inline-flex items-center gap-[var(--space-1)] text-t-16">
                   <span className="h-[6px] w-[6px] rounded-full bg-lime" aria-hidden="true" />
                   <TextReveal as="span" split="words">{copy.hero.available}</TextReveal>
                 </dd>
