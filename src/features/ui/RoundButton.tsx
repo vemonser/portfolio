@@ -1,6 +1,5 @@
 import Link from "next/link";
 
-import { ArrowUpRight } from "./Arrow";
 import { roundButton } from "./styles";
 
 type Props = {
@@ -21,7 +20,6 @@ export default function RoundButton({
   const content = (
     <>
       <span>{label}</span>
-      <ArrowUpRight className="transition-transform duration-[var(--dur-slow)] ease-[var(--ease-editorial)] group-hover:translate-x-1 group-hover:-translate-y-1" />
     </>
   );
 

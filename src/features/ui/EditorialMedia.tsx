@@ -4,12 +4,8 @@ import type { CSSProperties } from "react";
 import type { Project } from "@/content/projects/types";
 import { projectThumbnails } from "@/content/projects/thumbnails.generated";
 
-import { formatNumber } from "./editorial";
-
 type Props = {
   project: Project;
-  /** Zero-based position in the sequence; rendered one-based. */
-  index: number;
   className?: string;
   /** Load the first card eagerly; everything else waits for the viewport. */
   priority?: boolean;
@@ -43,7 +39,6 @@ const VARIANTS = 3;
  */
 export default function EditorialMedia({
   project,
-  index,
   className,
   priority = false,
   hoverSrc,
@@ -81,9 +76,6 @@ export default function EditorialMedia({
           />
         ) : null}
         <span className="editorial-media__scrim" />
-        <span className="editorial-media__index">
-          {formatNumber(index + 1, { pad: 2 })}
-        </span>
       </span>
     );
   }
@@ -109,9 +101,6 @@ export default function EditorialMedia({
       }
     >
       <span className="editorial-media__wash" />
-      <span className="editorial-media__index">
-        {formatNumber(index + 1, { pad: 2 })}
-      </span>
       <span className="editorial-media__initial">
         {project.title.trim().charAt(0)}
       </span>

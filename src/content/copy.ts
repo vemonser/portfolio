@@ -101,7 +101,7 @@ export const copy = {
     label: "About",
     title: "Abdelrhman",
     lede: "Software developer focused on the places where design, code and language meet.",
-    portraitAlt: "Portrait placeholder — replace with a real photograph",
+    portraitAlt: "Portrait of Abdelrhman Samy",
     initial: "A",
     paragraphs: [
       "I build interfaces for the web, mostly in Next.js and TypeScript, with a soft spot for the parts most people never notice: how a page behaves on a slow connection, how a sentence reads at 320 pixels, how a hover state settles.",

@@ -416,6 +416,11 @@ export class FluidField {
    * One pointer/impulse splat. `dx`/`dy` are a UV delta, scaled here into the
    * solver's texel-per-second velocity; `amount` is dye density. Zero amount
    * skips the dye pass.
+   *
+   * `color` optionally tints the dye: a THREE.Vector3 of per-channel density
+   * added at this splat (scaled by `amount`). Omitted, the dye stays the
+   * original single-channel red mask, so Hero C is unchanged; the prismatic
+   * scene uses it to pour two-colour liquid (R = colour A, G = colour B).
    */
   splat(
     x: number,
@@ -424,6 +429,7 @@ export class FluidField {
     dy: number,
     amount: number,
     radius = 0.0006,
+    color?: THREE.Vector3,
   ) {
     this.scratchColor.set(dx * SPLAT_FORCE, dy * SPLAT_FORCE, 0);
 
@@ -438,7 +444,15 @@ export class FluidField {
     swap(this.velocity);
 
     if (amount > 0) {
-      this.scratchColor.set(amount, 0, 0);
+      if (color) {
+        this.scratchColor.set(
+          color.x * amount,
+          color.y * amount,
+          color.z * amount,
+        );
+      } else {
+        this.scratchColor.set(amount, 0, 0);
+      }
       this.splatPass(
         this.density.write,
         this.density.read.texture,

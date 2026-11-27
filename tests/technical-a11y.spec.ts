@@ -110,35 +110,18 @@ test.describe("technical accessibility pass", () => {
       .toBeGreaterThan(0);
   });
 
-  test("hero stays paused when toggled before the scene builds", async ({
-    page,
-  }) => {
-    await page.goto("/lab/hero?loader=1", { waitUntil: "domcontentloaded" });
-    await expect(page.locator("html")).toHaveAttribute("data-cursor", "on");
-
-    const toggle = page.getByRole("button", { name: "Pause motion" });
-    await toggle.evaluate((element: HTMLButtonElement) => element.click());
-    await expect(
-      page.getByRole("button", { name: "Play motion" }),
-    ).toHaveAttribute("aria-pressed", "true");
-
-    const canvas = page.locator("canvas.hero-scene").first();
-    await expect(canvas).toHaveAttribute("data-running", "0");
-    await page.waitForTimeout(1800);
-    await expect(canvas).toHaveAttribute("data-running", "0");
-  });
-
-  test("hero motion can be paused and resumed", async ({ page }) => {
-    await page.goto("/lab/hero?loader=1");
+  test("home hero does not render a pause motion control", async ({ page }) => {
+    await page.goto("/");
     await expect(page.locator(".page-loader").first()).toBeHidden({
       timeout: 15_000,
     });
 
-    const canvas = page.locator("canvas.hero-scene").first();
-    await expect(canvas).toHaveAttribute("data-running", "1");
-    await page.getByRole("button", { name: "Pause motion" }).click();
-    await expect(canvas).toHaveAttribute("data-running", "0");
-    await page.getByRole("button", { name: "Play motion" }).click();
-    await expect(canvas).toHaveAttribute("data-running", "1");
+    await expect(
+      page.getByRole("button", { name: "Pause motion" }),
+    ).toHaveCount(0);
+    await expect(
+      page.getByRole("button", { name: "Play motion" }),
+    ).toHaveCount(0);
+    await expect(page.locator("canvas.hero-scene")).toHaveCount(1);
   });
 });

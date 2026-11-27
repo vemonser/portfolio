@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useRef, type CSSProperties } from "react";
 import dynamic from "next/dynamic";
 import gsap from "gsap";
 
@@ -17,8 +17,11 @@ import "./chris-hero.css";
  * on markHeroReady(), which the scene fires on its first frame — and the
  * `loading` fallback below fires it too, so a slow or blocked three.js download
  * can never strand the loader on the plate.
+ *
+ * The background is the Prismatic Slats field (fluted glass over the site's
+ * GPU fluid); the headline, note, circle and their animation are untouched.
  */
-const HeroScene = dynamic(() => import("@/features/hero/HeroScene"), {
+const PrismaticSlats = dynamic(() => import("@/features/lab/PrismaticSlats"), {
   ssr: false,
   loading: () => {
     if (typeof window !== "undefined") markHeroReady();
@@ -165,7 +168,6 @@ function useRevealOnScreen() {
  */
 export default function ChrisHero() {
   const sectionRef = useRevealOnScreen();
-  const [paused, setPaused] = useState(false);
 
   // On a client-nav return the loader has already run and the title sits in its
   // final state; fade the stage in gently instead of replaying the title roll.
@@ -192,7 +194,7 @@ export default function ChrisHero() {
       aria-labelledby="hero-title"
     >
       <span className="hero-chris__paper" aria-hidden="true" />
-      <HeroScene paused={paused} />
+      <PrismaticSlats />
 
       <div className="hero-chris__stage">
         <h1
@@ -234,15 +236,6 @@ export default function ChrisHero() {
         <p className="hero-sr">{NOTE.join(" ")}</p>
 
         <HeroCircle label="Scroll to introduction" />
-
-        <button
-          type="button"
-          className="hero-motion-toggle"
-          aria-pressed={paused}
-          onClick={() => setPaused((value) => !value)}
-        >
-          {paused ? "Play motion" : "Pause motion"}
-        </button>
       </div>
     </section>
   );

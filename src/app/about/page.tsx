@@ -9,6 +9,7 @@ import TextReveal from "@/features/ui/TextReveal";
 import { chapterFrame, displaySection, displayTitle } from "@/features/ui/styles";
 import PageTitle from "@/features/motion/PageTitle";
 import { pageMetadata } from "@/lib/seo";
+import PortraitFigure from "@/features/about/PortraitFigure";
 
 export const metadata = pageMetadata({
   title: copy.about.label,
@@ -59,12 +60,9 @@ export default function AboutPage() {
           </div>
         </div>
 
-        {/*
-          Not a portrait placeholder. The facts column gives the manifesto a
-          second edge without pretending to be a photograph; a real portrait
-          replaces it when one exists.
-        */}
+        {/* The portrait now exists; the facts column keeps its second edge. */}
         <div className="lg:col-span-4 lg:col-start-9">
+          <PortraitFigure />
           <aside aria-label="At a glance" className="border-t border-[var(--line-hairline)]">
             <dl className="m-0 flex flex-col">
               <div className="flex items-baseline justify-between gap-[var(--space-2)] border-b border-[var(--line-hairline)] py-[var(--space-2)]">

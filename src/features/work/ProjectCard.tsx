@@ -16,7 +16,7 @@ type Props = {
 
 /**
  * A project entry. One card shape everywhere: a 16:10 frame that clips a
- * 1.03 hover scale, then the same three-line caption. The whole card is the
+ * 1.03 hover scale, then the same caption block. The whole card is the
  * link; the unified cursor reads `data-cursor="view"` and shows VIEW.
  */
 export default function ProjectCard({ project, index, href }: Props) {
@@ -40,7 +40,6 @@ export default function ProjectCard({ project, index, href }: Props) {
         >
           <EditorialMedia
             project={project}
-            index={index}
             priority={index === 0}
             hoverSrc={project.imageHover}
             className="block transition-transform duration-[var(--dur-slow)] ease-[var(--ease-editorial)] will-change-transform group-hover:scale-[1.03] group-focus-visible:scale-[1.03]"
@@ -64,6 +63,16 @@ export default function ProjectCard({ project, index, href }: Props) {
         >
           {project.role} · {project.year}
         </TextReveal>
+
+        {project.stack.length > 0 ? (
+          <TextReveal
+            as="span"
+            split="words"
+            className="font-label text-label uppercase tracking-[var(--track)] text-fg-subtle"
+          >
+            {project.stack.join(" · ")}
+          </TextReveal>
+        ) : null}
 
         <TextReveal
           as="span"
