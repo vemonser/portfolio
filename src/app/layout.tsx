@@ -6,7 +6,6 @@ import { socials } from "@/content/socials";
 import ContactChapter from "@/features/contact-cta/ContactChapter";
 import ContactCta from "@/features/contact-cta/ContactCta";
 import Cursor from "@/features/cursor/Cursor";
-import BackToTop from "@/features/ui/BackToTop";
 import { PAGE_LOADER_GATE } from "@/features/loader/gate";
 import PageLoader from "@/features/loader/page-loader";
 import RouteCurtain from "@/features/transition/RouteCurtain";
@@ -131,7 +130,6 @@ export default function RootLayout({
             ],
           }}
         />
-        <BackToTop />
         <SiteHeader
           brand={copy.meta.title}
           homeHref="/"

@@ -2,6 +2,7 @@ import type { Social } from "@/content/socials";
 import LinkLine from "@/features/ui/LinkLine";
 import type { NavLink } from "@/features/navigation/nav";
 
+import BackToTop from "@/features/ui/BackToTop";
 import LocalTime from "./LocalTime";
 
 type Props = {
@@ -86,6 +87,7 @@ export default function SiteFooter({
           >
             {labels.localTime} <LocalTime />
           </p>
+          <BackToTop inline />
         </div>
       </div>
 

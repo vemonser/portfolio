@@ -30,7 +30,7 @@ export default function IntroSection() {
           </TextReveal>
         </div>
 
-        <div className="lg:col-span-4 lg:col-start-9 lg:mt-[var(--space-5)]">
+        <div className="lg:col-span-4 lg:col-start-9">
           <TextReveal as="p" cursor="emphasis" className="m-0 max-w-[34ch] text-lede text-fg-muted">
             {copy.intro.body}
           </TextReveal>

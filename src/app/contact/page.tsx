@@ -38,7 +38,7 @@ export default function ContactPage() {
 
         <TextReveal
           as="p"
-          className={`${bodyMeasure} mt-[var(--space-3)] text-lede`}
+          className={`${bodyMeasure} mt-[var(--space-3)] text-balance text-lede`}
         >
           {contact.lede}
         </TextReveal>

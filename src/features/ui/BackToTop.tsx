@@ -5,16 +5,22 @@ import { useEffect, useState } from "react";
 import { getLenis } from "@/features/scroll/lenis-store";
 
 /**
- * Back-to-top. Hidden at the top of the page; once the reader is ~600px down it
- * fades and slides in (bottom-left), and a click eases the page back to the top
- * through Lenis when it owns the scroll, or native smooth scroll otherwise.
+ * Back-to-top. Two forms:
+ *   - inline (default in the footer meta row): a quiet text button, always
+ *     present, that eases the page back to the top.
+ *   - floating: hidden at the top of the page, fades in past ~600px. Kept for
+ *     any caller that wants the corner affordance.
+ *
+ * A click eases the page back through Lenis when it owns the scroll, or native
+ * smooth scroll otherwise.
  */
 const SHOW_AFTER = 600;
 
-export default function BackToTop() {
+export default function BackToTop({ inline = false }: { inline?: boolean }) {
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
+    if (inline) return;
     let scheduled = 0;
     const measure = () => {
       scheduled = 0;
@@ -30,7 +36,7 @@ export default function BackToTop() {
       window.removeEventListener("scroll", onScroll);
       if (scheduled) cancelAnimationFrame(scheduled);
     };
-  }, []);
+  }, [inline]);
 
   const toTop = () => {
     const lenis = getLenis();
@@ -41,6 +47,18 @@ export default function BackToTop() {
       window.scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" });
     }
   };
+
+  if (inline) {
+    return (
+      <button
+        type="button"
+        onClick={toTop}
+        className="inline-flex min-h-11 items-center gap-[var(--space-1)] text-t-16 text-fg-muted transition-colors hover:text-lime"
+      >
+        Back to top <span aria-hidden="true">↑</span>
+      </button>
+    );
+  }
 
   return (
     <button
