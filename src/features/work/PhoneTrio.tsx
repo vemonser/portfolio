@@ -24,7 +24,7 @@ export default function PhoneTrio({ srcs, alts, className }: Props) {
       {srcs.map((src, i) => (
         <div
           key={src}
-          className={`relative aspect-[9/19.5] w-[clamp(5.5rem,26vw,14rem)] rounded-[2.6rem] border border-[var(--line-strong)] bg-[#121110] shadow-[0_28px_70px_-36px_rgb(0_0_0_/_1),inset_0_1px_0_rgb(245_241_232_/_0.07)] ${
+          className={`relative aspect-[9/19.5] w-[clamp(4.5rem,22vw,12rem)] rounded-[2.6rem] border border-[var(--line-strong)] bg-[#121110] shadow-[0_28px_70px_-36px_rgb(0_0_0_/_1),inset_0_1px_0_rgb(245_241_232_/_0.07)] ${
             i === 1 ? "lg:-translate-y-10" : ""
           }`}
         >

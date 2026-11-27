@@ -62,7 +62,9 @@ export default function MediaBlock({
   if (block.kind === "phones") {
     return (
       <figure className={`${width} ${className ?? ""}`}>
-        <PhoneTrio srcs={block.srcs} alts={block.alts} />
+        <div className="relative flex aspect-[16/10] items-center justify-center overflow-hidden rounded-[1.1rem] border border-[var(--line-hairline)] bg-[var(--surface-raised)] shadow-[inset_0_1px_0_rgb(245_241_232_/_0.06)]">
+          <PhoneTrio srcs={block.srcs} alts={block.alts} />
+        </div>
         <Caption>{block.caption}</Caption>
       </figure>
     );
