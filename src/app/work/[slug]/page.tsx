@@ -121,7 +121,7 @@ export default async function ProjectPage({ params }: Props) {
                   <LinkLine
                     href={project.url}
                     external
-                    className="inline-flex items-center gap-[var(--space-1)]"
+                    className="inline-flex min-h-11 items-center gap-[var(--space-1)]"
                   >
                     <TextReveal as="span" split="words">
                       {copy.project.visit}
