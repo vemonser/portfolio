@@ -33,7 +33,8 @@ for (const route of routes) {
       waitUntil: "networkidle",
     });
     await page.addStyleTag({
-      content: ".cursor-layer { display: none !important; }",
+      content:
+        ".cursor { display: none !important; } nextjs-portal { display: none !important; }",
     });
     await page.evaluate(() => document.fonts.ready);
     // The home hero loader + header entrance need ~10s; inner pages settle
