@@ -3,6 +3,7 @@ import LinkLine from "@/features/ui/LinkLine";
 import type { NavLink } from "@/features/navigation/nav";
 
 import BackToTop from "@/features/ui/BackToTop";
+import FitWordmark from "./FitWordmark";
 import LocalTime from "./LocalTime";
 
 type Props = {
@@ -91,9 +92,7 @@ export default function SiteFooter({
         </div>
       </div>
 
-      <p className="footer-wordmark m-0 mt-[var(--space-6)] border-t border-[var(--line-hairline)] pt-[var(--space-3)]">
-        {wordmark}
-      </p>
+      <FitWordmark>{wordmark}</FitWordmark>
     </footer>
   );
 }
