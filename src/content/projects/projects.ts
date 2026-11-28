@@ -23,16 +23,6 @@ export const projects: Project[] = [
         alt: "Anom Creative — homepage, desktop",
       },
       {
-        kind: "video",
-        // Page-only screen recording with section dwells. The site's own
-        // browser chrome wraps it; the Mac chrome is not baked in.
-        src: "/work/anom-creative/scroll.mp4",
-        poster: "/work/anom-creative/scroll-poster.webp",
-        width: 1600,
-        height: 948,
-        pinned: true,
-      },
-      {
         kind: "phones",
         srcs: [
           "/work/anom-creative/m-1.webp",
@@ -49,11 +39,6 @@ export const projects: Project[] = [
         kind: "browser",
         src: "/work/anom-creative/mid-1.webp",
         alt: "Anom Creative — mid-page section, desktop",
-      },
-      {
-        kind: "browser",
-        src: "/work/anom-creative/mid-2.webp",
-        alt: "Anom Creative — end of page, desktop",
       },
     ],
     cover: { from: "#7a2a12", to: "#0b0b0a" },
@@ -82,11 +67,6 @@ export const projects: Project[] = [
         alt: "FamBam — homepage, desktop",
       },
       {
-        kind: "video",
-        src: "/work/fambam/scroll.webm",
-        poster: "/work/fambam/mid-1.webp",
-      },
-      {
         kind: "phones",
         srcs: [
           "/work/fambam/m-1.webp",
@@ -98,11 +78,6 @@ export const projects: Project[] = [
           "FamBam — mid-page, mobile",
           "FamBam — end of page, mobile",
         ],
-      },
-      {
-        kind: "browser",
-        src: "/work/fambam/mid-1.webp",
-        alt: "FamBam — mid-page section, desktop",
       },
       {
         kind: "browser",
@@ -136,11 +111,6 @@ export const projects: Project[] = [
         alt: "Advrt — homepage, desktop",
       },
       {
-        kind: "video",
-        src: "/work/advrt/scroll.webm",
-        poster: "/work/advrt/mid-1.webp",
-      },
-      {
         kind: "phones",
         srcs: [
           "/work/advrt/m-1.webp",
@@ -152,11 +122,6 @@ export const projects: Project[] = [
           "Advrt — mid-page, mobile",
           "Advrt — end of page, mobile",
         ],
-      },
-      {
-        kind: "browser",
-        src: "/work/advrt/mid-1.webp",
-        alt: "Advrt — mid-page section, desktop",
       },
       {
         kind: "browser",
@@ -190,11 +155,6 @@ export const projects: Project[] = [
         alt: "Al Ghaith — homepage, desktop",
       },
       {
-        kind: "video",
-        src: "/work/al-ghaith/scroll.webm",
-        poster: "/work/al-ghaith/mid-1.webp",
-      },
-      {
         kind: "phones",
         srcs: [
           "/work/al-ghaith/m-1.webp",
@@ -206,11 +166,6 @@ export const projects: Project[] = [
           "Al Ghaith — mid-page, mobile",
           "Al Ghaith — end of page, mobile",
         ],
-      },
-      {
-        kind: "browser",
-        src: "/work/al-ghaith/mid-1.webp",
-        alt: "Al Ghaith — mid-page section, desktop",
       },
       {
         kind: "browser",
