@@ -39,7 +39,7 @@ html[data-page-loader="run"] {
 }
 
 /* The cursor has no meaning on the plate. */
-html[data-page-loader="run"] .cursor-layer {
+html[data-page-loader="run"] .cursor {
   opacity: 0 !important;
 }
 

@@ -5,12 +5,9 @@ import { useCursor } from "@/features/cursor/use-cursor";
 import "./cursor.css";
 
 /**
- * The site-wide magnetic cursor. Lime is the default treatment; the cursor lab
- * can opt into Bone without changing the component or its movement.
- *
- * The native pointer disappears only after this component mounts and sets
- * `html[data-cursor="on"]`. Touch devices and no-JS visitors keep the OS
- * pointer, and text entry deliberately restores the I-beam.
+ * The site-wide cursor. One white difference dot at the root; the only state
+ * that leaves difference is the lime VIEW disc on project cards. The label is
+ * a child of the dot but counter-scaled, so it stays 14px while the dot grows.
  */
 export default function Cursor() {
   const { enabled, layerRef, cursorRef, labelRef } = useCursor();
@@ -20,13 +17,14 @@ export default function Cursor() {
   return (
     <div
       ref={layerRef}
-      className="cursor-layer"
+      className="cursor"
       popover="manual"
       aria-hidden="true"
     >
-      <div ref={cursorRef} className="cursor-magnetic" aria-hidden="true">
-        <span className="cursor-magnetic__disc" />
-        <span ref={labelRef} className="cursor-magnetic__label" />
+      <div ref={cursorRef} className="cursor__dot">
+        <span className="cursor__disc">
+          <span ref={labelRef} className="cursor__label" />
+        </span>
       </div>
     </div>
   );

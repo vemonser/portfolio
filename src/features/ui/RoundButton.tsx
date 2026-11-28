@@ -42,7 +42,7 @@ export default function RoundButton({
       href={href}
       className={classes}
       data-magnetic
-      data-cursor="hidden"
+      data-cursor="hide"
       transitionTypes={["nav-forward"]}
     >
       {content}

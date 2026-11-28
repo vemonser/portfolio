@@ -1,8 +1,11 @@
 /*
- * The site-wide magnetic cursor. Lime is the default treatment. Bone opts into
- * three reference-inspired states: a small inverted disc, a larger inverted
- * emphasis disc, and a normal-blended label disc. The native cursor is hidden
- * only after JS sets `html[data-cursor="on"]`.
+ * One cursor, one system.
+ *
+ * A white dot at the root inverts whatever is beneath it (difference). It is
+ * the only cursor component; the states are read from `data-cursor` by one
+ * delegated pointermove listener. The lime VIEW disc is the only state that
+ * leaves difference, and it is one CSS variable away from a difference-only
+ * version.
  */
 
 @media (hover: hover) and (pointer: fine) {
@@ -11,23 +14,33 @@
     cursor: none !important;
   }
 
-  /* Text entry deliberately restores the exact OS I-beam. */
+  /* Text entry keeps the exact OS I-beam. */
   html[data-cursor="on"] :is(input, textarea, select, [contenteditable="true"]) {
     cursor: text !important;
   }
 
-  html[data-cursor="on"] :is(
-    input[type="range"],
-    input[type="checkbox"],
-    input[type="radio"],
-    input[type="file"],
-    input[type="color"]
-  ) {
-    cursor: none !important;
+  /* Lime CTAs own their pointer; the native arrow comes back. */
+  html[data-cursor="on"][data-cursor-state="hide"],
+  html[data-cursor="on"][data-cursor-state="hide"] * {
+    cursor: auto !important;
+  }
+
+  html[data-cursor="on"][data-cursor-state="text"] :is(
+      input,
+      textarea,
+      select,
+      [contenteditable="true"]
+    ) {
+    cursor: text !important;
   }
 }
 
-.cursor-layer {
+.cursor {
+  --cursor-size: 10px;
+  --cursor-scale: 1;
+  --cursor-view-bg: var(--color-lime);
+  --cursor-view-fg: var(--color-ink);
+
   position: fixed;
   inset: 0;
   z-index: 9999;
@@ -39,211 +52,105 @@
   background: transparent;
   overflow: visible;
   pointer-events: none;
+  mix-blend-mode: difference;
+  transition: opacity 160ms linear;
 }
 
-.cursor-layer:popover-open {
+.cursor:popover-open {
   display: block;
 }
 
-.cursor-magnetic {
-  --cursor-press: 1;
-
-  position: fixed;
-  top: 0;
-  left: 0;
-  z-index: 9999;
-  width: 0;
-  height: 0;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 160ms linear;
-  will-change: transform;
-}
-
-.cursor-magnetic__disc {
-  --cursor-scale: 1;
-
+.cursor__dot {
   position: absolute;
   top: 0;
   left: 0;
-  width: var(--cursor-magnetic-size);
-  height: var(--cursor-magnetic-size);
-  margin: calc(var(--cursor-magnetic-size) / -2) 0 0
-    calc(var(--cursor-magnetic-size) / -2);
-  border: 0 solid transparent;
-  border-radius: 999px;
-  background: var(--color-lime);
-  filter: drop-shadow(0 1px 2px rgb(0 0 0 / 0.25));
-  scale: var(--cursor-scale);
-  transform: scale(var(--cursor-press));
-  transition:
-    scale var(--cursor-scale-duration) var(--cursor-scale-ease),
-    transform 100ms var(--cursor-follow-ease),
-    background-color 300ms var(--ease-editorial);
-  will-change: scale, transform;
+  width: 0;
+  height: 0;
 }
 
-.cursor-magnetic__label {
-  display: grid;
+.cursor__disc {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: var(--cursor-size);
+  height: var(--cursor-size);
+  margin: calc(var(--cursor-size) / -2) 0 0 calc(var(--cursor-size) / -2);
+  border-radius: 999px;
+  background: #fff;
+  scale: var(--cursor-scale);
+  opacity: 0;
+  transition:
+    scale 220ms cubic-bezier(0.16, 1, 0.3, 1),
+    opacity 160ms linear;
+  will-change: scale;
+}
+
+html[data-cursor-visible="true"] .cursor__disc {
+  opacity: 1;
+}
+
+/* default: 10px. link: 44px. view: 86px. */
+html[data-cursor-state="link"] .cursor {
+  --cursor-scale: 4.4;
+}
+
+html[data-cursor-state="view"] .cursor {
+  --cursor-scale: 8.6;
+  mix-blend-mode: normal;
+}
+
+html[data-cursor-state="view"] .cursor__disc {
+  background: var(--cursor-view-bg);
+}
+
+/* hide / text: the dot is gone and the native pointer returns. */
+html[data-cursor-state="hide"] .cursor,
+html[data-cursor-state="text"] .cursor {
+  opacity: 0;
+}
+
+html[data-cursor-state="hide"] .cursor__disc,
+html[data-cursor-state="text"] .cursor__disc {
+  opacity: 0;
+}
+
+.cursor__label {
   position: absolute;
   top: 50%;
   left: 50%;
+  display: grid;
+  place-items: center;
   width: max-content;
-  transform: translate(-50%, -50%);
-  scale: 0.6;
-  visibility: hidden;
-  opacity: 0;
-  color: var(--color-ink);
+  transform: translate(-50%, -50%) scale(calc(1 / var(--cursor-scale)));
+  color: var(--cursor-view-fg);
   font-family: var(--font-label);
-  font-size: var(--cursor-magnetic-label);
+  font-size: 14px;
   font-weight: 600;
   letter-spacing: var(--track);
   line-height: 1;
   white-space: nowrap;
-  pointer-events: none;
-  transition:
-    opacity var(--cursor-label-duration) var(--cursor-scale-ease),
-    scale var(--cursor-label-duration) var(--cursor-scale-ease),
-    visibility 0s linear var(--cursor-label-duration);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 160ms linear;
 }
 
-html[data-cursor-variant="magnetic-bone"] .cursor-layer {
-  mix-blend-mode: exclusion;
-}
-
-html[data-cursor-variant="magnetic-bone"] .cursor-magnetic__disc {
-  --cursor-scale: var(--cursor-bone-rest-scale);
-
-  background: var(--color-bone);
-}
-
-html[data-cursor-variant="magnetic-lime"] .cursor-magnetic__disc {
-  background: var(--color-lime);
-}
-
-html[data-cursor-variant="magnetic-bone"][data-cursor-state="emphasis"]
-  .cursor-magnetic__disc {
-  --cursor-scale: var(--cursor-bone-focus-scale);
-}
-
-html:not([data-cursor-variant="magnetic-bone"]):is(
-    [data-cursor-state="link"],
-    [data-cursor-state="hello"],
-    [data-cursor-state="visit"],
-    [data-cursor-state="view"],
-    [data-cursor-state="play"],
-    [data-cursor-state="close"]
-  )
-  .cursor-magnetic__disc {
-  --cursor-scale: var(--cursor-magnetic-focus-scale);
-}
-
-html[data-cursor-variant="magnetic-bone"]:is(
-    [data-cursor-state="link"],
-    [data-cursor-state="hello"],
-    [data-cursor-state="visit"],
-    [data-cursor-state="view"],
-    [data-cursor-state="play"],
-    [data-cursor-state="close"]
-  )
-  .cursor-layer {
-  mix-blend-mode: normal;
-}
-
-html[data-cursor-variant="magnetic-bone"]:is(
-    [data-cursor-state="link"],
-    [data-cursor-state="hello"],
-    [data-cursor-state="visit"],
-    [data-cursor-state="view"],
-    [data-cursor-state="play"],
-    [data-cursor-state="close"]
-  )
-  .cursor-magnetic__disc {
-  --cursor-scale: var(--cursor-bone-label-scale);
-}
-
-html:is(
-    [data-cursor-state="link"],
-    [data-cursor-state="hello"],
-    [data-cursor-state="visit"],
-    [data-cursor-state="view"],
-    [data-cursor-state="play"],
-    [data-cursor-state="close"]
-  )
-  .cursor-magnetic__label {
-  scale: 1;
+html[data-cursor-state="view"] .cursor__label {
+  opacity: 1;
   visibility: visible;
-  opacity: 1;
-  transition:
-    opacity var(--cursor-label-duration) var(--cursor-scale-ease),
-    scale var(--cursor-label-duration) var(--cursor-scale-ease),
-    visibility 0s linear 0s;
-}
-
-html[data-cursor-visible="true"] .cursor-magnetic {
-  opacity: 1;
-}
-
-/* Text entry: the OS I-beam takes over. */
-html[data-cursor-state="text"] .cursor-magnetic {
-  opacity: 0 !important;
 }
 
 /*
- * Lime CTAs and the next-project row own the pointer. The custom bubble would
- * sit on the button's own label, so it disappears and the native pointer comes
- * back for as long as the state lasts.
+ * Easy switch to a difference-only VIEW: keep the 86px scale, drop the lime
+ * fill and let the white dot invert the card beneath the label.
  */
-html[data-cursor-state="hidden"] .cursor-magnetic {
-  opacity: 0 !important;
-}
-
-html[data-cursor="on"][data-cursor-state="hidden"],
-html[data-cursor="on"][data-cursor-state="hidden"] * {
-  cursor: auto !important;
-}
-
-/* The label is the disc; no floating dot shadow behind the text. */
-html:is(
-    [data-cursor-state="link"],
-    [data-cursor-state="hello"],
-    [data-cursor-state="visit"],
-    [data-cursor-state="view"],
-    [data-cursor-state="play"],
-    [data-cursor-state="close"]
-  )
-  .cursor-magnetic__disc {
-  filter: none;
-}
-
-/* Disabled is visibly inert, but only while the pointer is present. */
-html[data-cursor-visible="true"][data-cursor-state="disabled"] .cursor-magnetic {
-  opacity: 0.4;
-}
-
-html[data-cursor-down="true"] .cursor-magnetic {
-  --cursor-press: 0.75;
-}
-
-/* The escape hatch: native cursor, custom visuals gone. */
-html[data-cursor="off"] .cursor-magnetic {
-  opacity: 0 !important;
-}
-
-/* Without Popover, a modal dialog would paint over the cursor. */
-html[data-cursor-menu="native"] .cursor-magnetic {
-  opacity: 0 !important;
-}
-
-html[data-cursor="on"][data-cursor-menu="native"],
-html[data-cursor="on"][data-cursor-menu="native"] * {
-  cursor: auto !important;
+html[data-cursor-view="difference"] .cursor {
+  --cursor-view-bg: transparent;
+  --cursor-view-fg: #fff;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .cursor-magnetic,
-  .cursor-magnetic__disc,
-  .cursor-magnetic__label {
+  .cursor__disc,
+  .cursor__label {
     transition: none;
   }
 }

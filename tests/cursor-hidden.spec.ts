@@ -6,16 +6,16 @@ import { expect, test } from "./support/fixtures";
  */
 test.describe("cursor hidden states", () => {
   test("hides over the header contact pill", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/work");
     await expect(page.locator("html")).toHaveAttribute("data-cursor", "on");
 
     await page.locator(".header-cta").hover();
 
     await expect(page.locator("html")).toHaveAttribute(
       "data-cursor-state",
-      "hidden",
+      "hide",
     );
-    await expect(page.locator(".cursor-magnetic")).toHaveCSS("opacity", "0");
+    await expect(page.locator(".cursor")).toHaveCSS("opacity", "0");
   });
 
   test("hides over the next-project row and the contact submit", async ({
@@ -27,15 +27,15 @@ test.describe("cursor hidden states", () => {
     await page.locator("[data-next-project]").hover();
     await expect(page.locator("html")).toHaveAttribute(
       "data-cursor-state",
-      "hidden",
+      "hide",
     );
-    await expect(page.locator(".cursor-magnetic__label")).not.toBeVisible();
+    await expect(page.locator(".cursor__label")).not.toBeVisible();
 
     await page.goto("/contact");
     await page.locator('button[type="submit"]').hover();
     await expect(page.locator("html")).toHaveAttribute(
       "data-cursor-state",
-      "hidden",
+      "hide",
     );
   });
 });

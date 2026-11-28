@@ -141,7 +141,7 @@ export default function SiteHeader({
           <Link
             href="/contact"
             className="header-cta"
-            data-cursor="hidden"
+            data-cursor="hide"
             aria-current={currentPath === "/contact" ? "page" : undefined}
             data-active={currentPath === "/contact" ? "true" : "false"}
             transitionTypes={["nav-forward"]}

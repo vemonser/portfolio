@@ -461,7 +461,7 @@ html[data-hero-phase="done"] .menu-trigger {
 
 /* The custom cursor has no meaning on the plate, and the plate is still up
  * through the reveal. */
-html[data-hero-loader="run"]:not([data-hero-phase="done"]) .cursor-layer {
+html[data-hero-loader="run"]:not([data-hero-phase="done"]) .cursor {
   opacity: 0 !important;
 }
 

@@ -166,7 +166,7 @@ export default function ContactForm({
         <button
           type="submit"
           data-magnetic
-          data-cursor="hidden"
+          data-cursor="hide"
           disabled={submitting}
           className={`${roundButton} cursor-pointer border-0 disabled:cursor-wait disabled:opacity-70`}
         >

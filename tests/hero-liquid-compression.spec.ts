@@ -131,7 +131,7 @@ test.describe("home hero", () => {
         "data-motion",
         "live",
       );
-      await expect(page.locator(".cursor-layer")).toHaveCount(0);
+      await expect(page.locator(".cursor")).toHaveCount(0);
     });
   });
 });

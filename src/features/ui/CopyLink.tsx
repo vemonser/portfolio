@@ -65,7 +65,7 @@ export default function CopyLink({
       href={href}
       onClick={handleClick}
       className={className}
-      data-cursor="hello"
+      data-cursor="link"
       aria-label={copied ? "Copied to clipboard" : `Copy ${children}`}
     >
       <span
