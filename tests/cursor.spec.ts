@@ -140,6 +140,35 @@ test.describe("cursor system", () => {
 
 });
 
+test.describe("menu actions", () => {
+  test.use({ viewport: { width: 390, height: 844 } });
+
+  test("the close and the socials grow the link cursor", async ({ page }) => {
+    await page.goto("/work");
+    await page.locator(".menu-trigger").click();
+    await expect(page.locator("dialog#site-menu")).toHaveAttribute(
+      "data-state",
+      "open",
+    );
+
+    const close = page.locator(".nav-close");
+    await close.hover();
+    await page.waitForTimeout(400);
+    const closeInfo = await cursorInfo(page);
+    expect(closeInfo.state).toBe("link");
+    expect(closeInfo.dotWidth).toBeCloseTo(44, 0);
+    await shot(page, "menu-close");
+
+    const social = page
+      .locator('dialog#site-menu a[target="_blank"]')
+      .first();
+    await social.hover();
+    await page.waitForTimeout(400);
+    expect((await cursorInfo(page)).state).toBe("link");
+    await shot(page, "menu-social");
+  });
+});
+
 test.describe("cursor rules", () => {
   test.use({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
 

@@ -121,7 +121,7 @@ html[data-cursor-state="text"] .cursor__disc {
   display: grid;
   place-items: center;
   width: max-content;
-  transform: translate(-50%, -50%) scale(calc(1 / var(--cursor-scale)));
+  transform: translate(-50%, -50%);
   color: var(--cursor-view-fg);
   font-family: var(--font-label);
   font-size: 14px;

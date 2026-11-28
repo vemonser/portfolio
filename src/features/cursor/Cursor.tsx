@@ -22,9 +22,8 @@ export default function Cursor() {
       aria-hidden="true"
     >
       <div ref={cursorRef} className="cursor__dot">
-        <span className="cursor__disc">
-          <span ref={labelRef} className="cursor__label" />
-        </span>
+        <span className="cursor__disc" />
+        <span ref={labelRef} className="cursor__label" />
       </div>
     </div>
   );
