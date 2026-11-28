@@ -191,7 +191,7 @@ html.lenis body {
 @media (min-width: 768px) {
   :root {
     --gutter: var(--space-4);
-    --section-pad: var(--space-6);
+    --section-pad: var(--space-5);
   }
 }
 
@@ -492,7 +492,7 @@ html.lenis body {
   z-index: 60;
   display: grid;
   place-items: center;
-  width: clamp(4.5rem, 5.5vw, 5.5rem);
+  width: 48px;
   aspect-ratio: 1;
   border: 0;
   border-radius: 50%;
@@ -593,7 +593,7 @@ html.lenis body {
 
   .site-header {
     gap: var(--space-1);
-    padding-inline-end: calc(var(--gutter) + 4.5rem);
+    padding-inline-end: calc(var(--gutter) + 3rem);
   }
 
   .site-header__actions {
@@ -1168,6 +1168,23 @@ html[data-js="false"] [data-media] {
 
 .section-pad {
   padding-block: var(--section-pad);
+}
+
+/*
+ * The header is absolute and overlays the top of the page, so the first label
+ * needs its own clearance. The bottom keeps the 96px rhythm; only the top is
+ * lifted clear of the header.
+ */
+@media (min-width: 768px) {
+  .section-pad {
+    padding-top: 10rem;
+  }
+}
+
+@media (max-width: 767px) {
+  .section-pad {
+    padding-top: 7.5rem;
+  }
 }
 
 @media (max-width: 1023px) {

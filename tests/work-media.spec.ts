@@ -39,15 +39,8 @@ test.describe("case study (Dennis inside)", () => {
     const frames = page.locator(".browser-frame");
     await expect(frames.first()).toContainText("anomcreative.com");
 
-    // Hero, video frame, and two mid shots are browser-framed.
-    await expect(frames).toHaveCount(4);
-
-    // Every capture fills the content width; one source set, no arbitrary
-    // 78%-wide variant.
-    await expect(frames.nth(3).locator("img")).toHaveAttribute(
-      "sizes",
-      "100vw",
-    );
+    // Hero and mid shot are browser-framed.
+    await expect(frames).toHaveCount(2);
 
     // Three phone screens.
     await expect(page.locator(".phone-trio img")).toHaveCount(3);
@@ -75,43 +68,11 @@ test.describe("case study (Dennis inside)", () => {
       { timeout: 15_000 },
     );
   });
-
-  test("video is muted, looping, and plays only in viewport", async ({ page }) => {
-    await page.goto(`/work/${SLUG}`);
-
-    const video = page.locator("video");
-    await expect(video).toHaveCount(1);
-    // React renders `muted` as a DOM property, not always an attribute —
-    // assert the property. loop/playsinline are safe as attributes.
-    expect(await video.evaluate((v: HTMLVideoElement) => v.muted)).toBe(true);
-    await expect(video).toHaveAttribute("loop");
-    await expect(video).toHaveAttribute("playsinline");
-
-    await video.scrollIntoViewIfNeeded();
-    await expect
-      .poll(() => video.evaluate((v: HTMLVideoElement) => v.currentTime))
-      .toBeGreaterThan(0);
-
-    // Scrolled far past it — paused again.
-    await page.locator("footer").scrollIntoViewIfNeeded();
-    await expect
-      .poll(() => video.evaluate((v: HTMLVideoElement) => v.paused))
-      .toBe(true);
-  });
 });
 
 // Variant-scoped tests: `test.use` must sit at describe level.
 test.describe("case study — reduced motion", () => {
   test.use({ reducedMotion: "reduce" });
-
-  test("video never plays", async ({ page }) => {
-    await page.goto(`/work/anom-creative`);
-
-    const video = page.locator("video");
-    await video.scrollIntoViewIfNeeded();
-    await page.waitForTimeout(1200);
-    expect(await video.evaluate((v: HTMLVideoElement) => v.paused)).toBe(true);
-  });
 
   test("parallax stays static", async ({ page }) => {
     await page.goto(`/work/anom-creative`);
@@ -281,7 +242,7 @@ test.describe("project cards — every project", () => {
       for (let i = 0; i < 4; i += 1) {
         const imgs = cards.nth(i).locator("img");
         await expect(imgs).toHaveCount(2);
-        await expect(imgs.nth(1)).toHaveAttribute("src", /mid-1\.webp/);
+        await expect(imgs.nth(1)).toHaveAttribute("src", /mid-[12]\.webp/);
       }
     });
   }

@@ -65,20 +65,20 @@ export default function ProjectCard({ project, index, href }: Props) {
         </TextReveal>
 
         {project.stack.length > 0 ? (
-          <TextReveal
-            as="span"
-            split="words"
-            className="font-label text-label uppercase tracking-[var(--track)] text-fg-subtle"
-          >
-            {project.stack.join(" · ")}
-          </TextReveal>
+          <span className="flex flex-wrap gap-x-2 gap-y-1 font-label text-label uppercase tracking-[var(--track)] text-fg-subtle">
+            {project.stack.map((item) => (
+              <TextReveal key={item} as="span" split="words">
+                {item}
+              </TextReveal>
+            ))}
+          </span>
         ) : null}
 
         <TextReveal
           as="span"
           split="words"
           title={project.tagline}
-          className="line-clamp-1 max-w-[52ch] text-small text-fg-muted"
+          className="line-clamp-2 max-w-[52ch] text-small text-fg-muted"
         >
           {project.tagline}
         </TextReveal>

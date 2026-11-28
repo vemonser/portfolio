@@ -44,13 +44,9 @@ export default function ContactPage() {
         </TextReveal>
       </div>
 
-      <div className="grid-12 mt-[var(--space-6)] items-start">
+      <div className="grid-12 mt-[var(--space-5)] items-start">
         <div className="lg:col-span-4">
-          <TextReveal as="p" className="ui-label m-0" split="words">
-            {contact.detailsLabel}
-          </TextReveal>
-
-          <dl className="m-0 mt-[var(--space-4)] flex flex-col gap-[var(--space-4)]">
+          <dl className="m-0 flex flex-col gap-[var(--space-4)]">
             <div className="flex flex-col gap-[var(--space-1)] border-t border-[var(--line-hairline)] pt-[var(--space-2)]">
               <dt className="ui-label">
                 <TextReveal as="span" split="words">{contact.emailLabel}</TextReveal>

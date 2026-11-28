@@ -36,7 +36,10 @@ for (const route of routes) {
       content: ".cursor-layer { display: none !important; }",
     });
     await page.evaluate(() => document.fonts.ready);
-    await page.waitForTimeout(width <= 430 ? 1800 : 2500);
+    // The home hero loader + header entrance need ~10s; inner pages settle
+    // much sooner. Waiting for the real phase would be better, but this is a
+    // capture script, not an assertion.
+    await page.waitForTimeout(route === "/" ? 12000 : 1800);
 
     const slug =
       route === "/" ? "home" : route.replace(/^\//, "").replace(/\//g, "-");
