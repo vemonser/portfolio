@@ -54,7 +54,7 @@ export default function PrismaticSlats() {
         scene = createPrismaticScene({
           canvas,
           section,
-          poster: frozen ? 0.35 : null,
+          poster: frozen ? 2.4 : null,
           onContextLost: () => {
             if (!disposed) canvas.dataset.motion = "lost";
           },

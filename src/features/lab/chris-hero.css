@@ -22,7 +22,10 @@
   isolation: isolate;
   min-height: 100svh;
   overflow: clip;
-  background-color: var(--color-black);
+  /* Static dark fallback: if WebGL never starts, the hero still has a field
+     instead of a flat black rectangle. The live canvas paints over it. */
+  background:
+    radial-gradient(120% 90% at 50% 32%, #1e1c19 0%, #171614 52%, #0b0b0a 100%);
   color: var(--color-bone);
 }
 
@@ -64,6 +67,25 @@ html[data-hero-loader="run"] .hero-chris__paper {
   min-height: 100svh;
 }
 
+/*
+ * A quiet pool of ink behind the type. The canvas is live and bright at the
+ * edges; this keeps the centre calm so the bone headline holds AA contrast
+ * without dimming the field across the whole hero.
+ */
+.hero-chris__stage::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 62% 52% at 50% 44%,
+    rgb(23 22 20 / 0.62) 0%,
+    rgb(23 22 20 / 0.34) 58%,
+    transparent 100%
+  );
+}
+
 /* --------------------------------------------------------------------------
  * Headline
  * -------------------------------------------------------------------------- */
@@ -77,7 +99,7 @@ html[data-hero-loader="run"] .hero-chris__paper {
   font-size: var(--hero-size);
   font-weight: 550;
   font-kerning: none;
-  line-height: 0.8;
+  line-height: 0.94;
   letter-spacing: -0.025em;
   text-transform: uppercase;
   transform: translateY(calc(-1 * var(--hero-lift)));
@@ -101,7 +123,7 @@ html[data-hero-loader="run"] .hero-chris__paper {
 .hero-line {
   position: relative;
   display: block;
-  height: 0.8em;
+  height: 0.94em;
   overflow: hidden;
 }
 
@@ -165,26 +187,22 @@ html[data-hero-phase="reveal"] .hero-line-block[data-line="3"] .hero-line__row--
 .hero-note {
   flex: none;
   width: calc(var(--hero-size) * 2.45);
-  margin: calc(var(--hero-size) * 0.067) 0 0 calc(var(--hero-size) * 0.2);
+  margin: calc(var(--hero-size) * 0.067) 0 0
+    max(48px, calc(var(--hero-size) * 0.26));
   font-family: var(--font-display);
   font-size: calc(var(--hero-size) * 0.1167);
   font-weight: 400;
   line-height: 1;
-  letter-spacing: -0.05em;
+  letter-spacing: -0.01em;
   text-transform: uppercase;
   text-indent: 0;
   color: var(--color-bone);
 }
 
 /*
- * The indent is the first line's alone. `text-indent` cannot do it here: every
- * line is its own block, and an inherited indent shifts them all by the same
- * amount, which reads as no indent at all. Moving the first line's clip box
- * keeps the shift out of layout, so the line can never wrap because of it.
+ * No first-line indent: the note is a fixed column with a real gap from the
+ * last headline word, so every line starts on the same axis.
  */
-.hero-note__line:first-child {
-  transform: translateX(2.85em);
-}
 
 .hero-note__line {
   display: block;
@@ -234,7 +252,7 @@ html[data-hero-phase="reveal"] .hero-note__inner {
   position: absolute;
   inset-inline-start: 50%;
   inset-block-start: calc(
-    50% - var(--hero-lift) + var(--hero-size) * 1.675
+    50% - var(--hero-lift) + var(--hero-size) * 1.58
   );
   display: grid;
   place-items: center;
@@ -501,13 +519,19 @@ body:has(.hero-chris) nextjs-portal {
     margin: 1.1rem 0 0;
     font-size: 0.72rem;
     line-height: 1.4;
-    letter-spacing: 0.02em;
+    letter-spacing: 0.01em;
     text-indent: 0;
   }
 
   /* The stack is centred on a phone; the shot at the first line is a desktop
      measure and would push the note past the margin here. */
   .hero-note__line:first-child {
+    transform: none;
+  }
+
+  /* All three lines share the same optical centre on a phone. */
+  .hero-line-block[data-line="1"],
+  .hero-line-block[data-line="3"] {
     transform: none;
   }
 

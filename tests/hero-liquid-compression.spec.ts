@@ -7,7 +7,14 @@ const CANVAS = `${HERO} canvas.hero-scene`;
 async function ready(page: Page) {
   await page.goto("/");
   await expect(page.locator(CANVAS)).toBeVisible();
-  await page.waitForTimeout(1200);
+  // The hero loader owns the first ~6s; the composition is only settled after
+  // it hands over. Waiting for the real phase keeps these tests off a timer.
+  await expect(page.locator("html")).toHaveAttribute(
+    "data-hero-phase",
+    "done",
+    { timeout: 20_000 },
+  );
+  await page.waitForTimeout(300);
 }
 
 test.describe("home hero", () => {
@@ -17,7 +24,7 @@ test.describe("home hero", () => {
     await expect(page.locator(CANVAS)).toHaveCount(1);
     await expect(page.locator(`${HERO} h1`)).toBeVisible();
 
-    const lines = page.locator(".hero-home__line");
+    const lines = page.locator(".hero-line-block");
     await expect(lines).toHaveCount(3);
 
     const boxes = await lines.evaluateAll((nodes) =>
@@ -32,11 +39,6 @@ test.describe("home hero", () => {
       }),
     );
 
-    // One left edge for all three lines.
-    for (const box of boxes) {
-      expect(Math.abs(box.x - boxes[0].x)).toBeLessThanOrEqual(1);
-    }
-
     // No line touches the next: the block's own leading keeps a gap.
     expect(boxes[1].top).toBeGreaterThanOrEqual(boxes[0].bottom);
     expect(boxes[2].top).toBeGreaterThanOrEqual(boxes[1].bottom);
@@ -46,32 +48,44 @@ test.describe("home hero", () => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await ready(page);
 
-    const headline = await page.locator(`${HERO} h1`).boundingBox();
-    const note = await page.locator(".hero-home__note").boundingBox();
-    expect(headline).not.toBeNull();
+    const line = await page
+      .locator('.hero-line-block[data-line="3"] .hero-line')
+      .boundingBox();
+    const note = await page.locator(".hero-note").boundingBox();
+    expect(line).not.toBeNull();
     expect(note).not.toBeNull();
 
-    expect(note!.x).toBeGreaterThanOrEqual(headline!.x + headline!.width);
-    expect(note!.y).toBeGreaterThanOrEqual(headline!.y);
+    // A real 48px gutter, never against the last headline word.
+    expect(note!.x - (line!.x + line!.width)).toBeGreaterThanOrEqual(48);
+    expect(note!.y).toBeGreaterThanOrEqual(line!.y);
     expect(note!.y + note!.height).toBeLessThanOrEqual(900);
+
+    // No first-line indent: every note line starts on the same axis.
+    const indent = await page.evaluate(() => {
+      const note = document
+        .querySelector(".hero-note")!
+        .getBoundingClientRect();
+      const first = document
+        .querySelector(".hero-note__line")!
+        .getBoundingClientRect();
+      return first.x - note.x;
+    });
+    expect(Math.abs(indent)).toBeLessThanOrEqual(1);
   });
 
-  test("anchors the meta row to the bottom of the first screen", async ({
+  test("keeps the header and the circle in the first screen", async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await ready(page);
 
-    const meta = await page.locator(".hero-home__meta").boundingBox();
-    expect(meta).not.toBeNull();
-    expect(meta!.y + meta!.height).toBeGreaterThan(844);
-    expect(meta!.y + meta!.height).toBeLessThanOrEqual(900);
+    const header = page.locator(".site-header");
+    await expect(header).toBeVisible();
+    await expect(header).toHaveCSS("opacity", "1");
 
-    await expect(page.locator(".hero-home__meta")).toContainText("Cairo");
-    await expect(page.locator(".hero-home__meta")).toContainText(
-      "Available for work",
-    );
-    await expect(page.locator(".hero-home__scroll")).toContainText("Scroll");
+    const circle = await page.locator(".hero-circle").boundingBox();
+    expect(circle).not.toBeNull();
+    expect(circle!.y + circle!.height).toBeLessThanOrEqual(900);
   });
 
   test("caps the render scale and pauses off screen", async ({ page }) => {

@@ -16,14 +16,14 @@ import { PRISMATIC_FRAG } from "./shader";
  * `.hero-scene` box) and is read once per resize.
  */
 
-const PIXEL_RATIO_DESKTOP = 1.5;
-const PIXEL_RATIO_TOUCH = 1.25;
+const PIXEL_RATIO_DESKTOP = 2;
+const PIXEL_RATIO_TOUCH = 2;
 const SIM_DESKTOP = 512;
 const SIM_TOUCH = 256;
 const PRESSURE_DESKTOP = 16;
 const PRESSURE_TOUCH = 10;
 
-const IDLE_EVERY = 1.6;
+const IDLE_EVERY = 1.2;
 const POINTER_FORCE = 0.55;
 
 // Brand liquid: lime and bone on ink. Stored as dye channels R / G.
@@ -80,6 +80,7 @@ export function createPrismaticScene({
 }: PrismaticSceneOptions): PrismaticScene {
   const frozen = poster !== null;
   const startedAt = performance.now();
+  canvas.dataset.running = "0";
 
   const renderer = new THREE.WebGLRenderer({
     canvas,
@@ -104,13 +105,13 @@ export function createPrismaticScene({
     uRefraction: { value: 4 },
     uAberration: { value: 0.61 },
     uSoftness: { value: 0.5 },
-    uWave: { value: 0.015 },
+    uWave: { value: 0.012 },
     uWaveFrequency: { value: 1.5 },
     uDrift: { value: 0 },
-    uHighlight: { value: 0.12 },
+    uHighlight: { value: 0.16 },
     uHighlightSoftness: { value: 0.3 },
     uLightAngle: { value: -90 },
-    uTexture: { value: 0.6 },
+    uTexture: { value: 0.7 },
     uGrain: { value: 0.05 },
     uSpeed: { value: 1 },
   };
@@ -129,6 +130,30 @@ export function createPrismaticScene({
   // --- simulation ---------------------------------------------------------
 
   let fluid: FluidField | null = null;
+
+  /**
+   * A deterministic, low-contrast wash at the edges so the fluted glass and
+   * the two brand colours read at rest. The centre is left almost empty: the
+   * headline sits there and needs a calm, dark ground for AA contrast.
+   */
+  const seedField = () => {
+    if (!fluid) return;
+
+    const seeds: Array<
+      [number, number, number, number, THREE.Vector3]
+    > = [
+      [0.1, 0.22, 0.42, 0.055, DYE_A],
+      [0.88, 0.18, 0.34, 0.05, DYE_B],
+      [0.08, 0.78, 0.38, 0.06, DYE_A],
+      [0.92, 0.72, 0.32, 0.055, DYE_B],
+      [0.5, 0.06, 0.24, 0.045, DYE_A],
+      [0.5, 0.94, 0.22, 0.045, DYE_B],
+    ];
+
+    for (const [x, y, amount, radius, color] of seeds) {
+      fluid.splat(x, y, 0, 0, amount, radius, color);
+    }
+  };
 
   const simSize = () => {
     const aspect = Math.max(
@@ -153,6 +178,7 @@ export function createPrismaticScene({
       aspect: width / height,
     });
     uniforms.uDensity.value = fluid.densityTexture;
+    seedField();
   };
 
   // --- state --------------------------------------------------------------
@@ -229,11 +255,22 @@ export function createPrismaticScene({
     if (idleClock < IDLE_EVERY) return;
     idleClock = 0;
 
-    const x = 0.16 + random() * 0.68;
-    const y = 0.2 + random() * 0.6;
-    const dx = (random() - 0.5) * 0.002;
-    const dy = (random() - 0.5) * 0.002;
-    fluid.splat(x, y, dx, dy, 0.03, 0.0035, dyeForStroke(dx, dy));
+    // Replenish the edges, never the middle: the headline needs a calm
+    // ground, and the flutes already read across the full hero.
+    const vertical = random() < 0.5;
+    const x = vertical
+      ? random() < 0.5
+        ? 0.08 + random() * 0.16
+        : 0.76 + random() * 0.16
+      : 0.14 + random() * 0.72;
+    const y = vertical
+      ? 0.14 + random() * 0.72
+      : random() < 0.5
+        ? 0.07 + random() * 0.15
+        : 0.78 + random() * 0.15;
+    const dx = (random() - 0.5) * 0.003;
+    const dy = (random() - 0.5) * 0.003;
+    fluid.splat(x, y, dx, dy, 0.085, 0.018, dyeForStroke(dx, dy));
   };
 
   // --- draw ---------------------------------------------------------------
@@ -293,12 +330,14 @@ export function createPrismaticScene({
   const start = () => {
     if (running || disposed || frozen) return;
     running = true;
+    canvas.dataset.running = "1";
     lastTime = 0;
     frameId = requestAnimationFrame(loop);
   };
 
   const stop = () => {
     running = false;
+    canvas.dataset.running = "0";
     cancelAnimationFrame(frameId);
     frameId = 0;
   };
@@ -386,6 +425,7 @@ export function createPrismaticScene({
       material.dispose();
       quad.dispose();
       renderer.dispose();
+      delete canvas.dataset.running;
     },
   };
 }
