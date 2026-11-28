@@ -19,6 +19,7 @@ export default function NextProject({ project, label }: Props) {
     <Link
       href={`/work/${project.slug}`}
       data-next-project
+      data-cursor="hidden"
       className="next-project group block border-t border-[var(--line-hairline)] pb-[var(--space-5)] pt-[var(--space-4)] no-underline"
       transitionTypes={["nav-forward"]}
     >

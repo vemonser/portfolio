@@ -189,6 +189,33 @@ html[data-cursor-state="text"] .cursor-magnetic {
   opacity: 0 !important;
 }
 
+/*
+ * Lime CTAs and the next-project row own the pointer. The custom bubble would
+ * sit on the button's own label, so it disappears and the native pointer comes
+ * back for as long as the state lasts.
+ */
+html[data-cursor-state="hidden"] .cursor-magnetic {
+  opacity: 0 !important;
+}
+
+html[data-cursor="on"][data-cursor-state="hidden"],
+html[data-cursor="on"][data-cursor-state="hidden"] * {
+  cursor: auto !important;
+}
+
+/* The label is the disc; no floating dot shadow behind the text. */
+html:is(
+    [data-cursor-state="link"],
+    [data-cursor-state="hello"],
+    [data-cursor-state="visit"],
+    [data-cursor-state="view"],
+    [data-cursor-state="play"],
+    [data-cursor-state="close"]
+  )
+  .cursor-magnetic__disc {
+  filter: none;
+}
+
 /* Disabled is visibly inert, but only while the pointer is present. */
 html[data-cursor-visible="true"][data-cursor-state="disabled"] .cursor-magnetic {
   opacity: 0.4;

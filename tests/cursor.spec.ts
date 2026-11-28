@@ -628,14 +628,35 @@ test.describe("custom cursor", () => {
   }) => {
     await page.goto("/");
     await expect(page.locator("html")).toHaveAttribute("data-cursor", "on");
+    // The hero loader keeps the trigger inert until it hands over; wait for
+    // the real interactive state instead of racing the manual override.
+    await expect(page.locator("html")).toHaveAttribute(
+      "data-hero-phase",
+      "done",
+    );
+    await expect(page.locator(".menu-trigger")).toHaveCSS(
+      "pointer-events",
+      "auto",
+    );
 
-    await page.evaluate(() => {
-      document.querySelector(".menu-trigger")?.setAttribute("data-visible", "true");
-    });
+    // Reveal the trigger the way a visitor does: scroll past the hero, then
+    // nudge back up so the header stops suppressing it. The manual
+    // data-visible override raced the loader and the header's own state.
+    await page.evaluate(() => window.scrollTo(0, window.innerHeight * 0.4));
+    await page.waitForTimeout(150);
+    await page.evaluate(() => window.scrollTo(0, window.innerHeight * 0.35));
     await expect(page.locator(".menu-trigger")).toHaveAttribute(
       "data-visible",
       "true",
     );
+    // The trigger grows from scale(0); wait for the real hit box before
+    // moving the pointer, or the first hit test lands on the hero behind it.
+    await expect
+      .poll(
+        async () =>
+          (await page.locator(".menu-trigger").boundingBox())?.width ?? 0,
+      )
+      .toBeGreaterThan(40);
 
     const label = page.locator(".cursor-magnetic__label");
     const trigger = page.locator(".menu-trigger");
@@ -678,14 +699,35 @@ test.describe("custom cursor", () => {
   test("menu cursor updates with a stationary pointer", async ({ page }) => {
     await page.goto("/");
     await expect(page.locator("html")).toHaveAttribute("data-cursor", "on");
+    // The hero loader keeps the trigger inert until it hands over; wait for
+    // the real interactive state instead of racing the manual override.
+    await expect(page.locator("html")).toHaveAttribute(
+      "data-hero-phase",
+      "done",
+    );
+    await expect(page.locator(".menu-trigger")).toHaveCSS(
+      "pointer-events",
+      "auto",
+    );
 
-    await page.evaluate(() => {
-      document.querySelector(".menu-trigger")?.setAttribute("data-visible", "true");
-    });
+    // Reveal the trigger the way a visitor does: scroll past the hero, then
+    // nudge back up so the header stops suppressing it. The manual
+    // data-visible override raced the loader and the header's own state.
+    await page.evaluate(() => window.scrollTo(0, window.innerHeight * 0.4));
+    await page.waitForTimeout(150);
+    await page.evaluate(() => window.scrollTo(0, window.innerHeight * 0.35));
     await expect(page.locator(".menu-trigger")).toHaveAttribute(
       "data-visible",
       "true",
     );
+    // The trigger grows from scale(0); wait for the real hit box before
+    // moving the pointer, or the first hit test lands on the hero behind it.
+    await expect
+      .poll(
+        async () =>
+          (await page.locator(".menu-trigger").boundingBox())?.width ?? 0,
+      )
+      .toBeGreaterThan(40);
 
     const label = page.locator(".cursor-magnetic__label");
     const trigger = page.locator(".menu-trigger");
@@ -710,13 +752,24 @@ test.describe("custom cursor", () => {
       "closed",
     );
 
-    await page.evaluate(() => {
-      document.querySelector(".menu-trigger")?.setAttribute("data-visible", "true");
-    });
+    // Reveal the trigger the way a visitor does: scroll past the hero, then
+    // nudge back up so the header stops suppressing it. The manual
+    // data-visible override raced the loader and the header's own state.
+    await page.evaluate(() => window.scrollTo(0, window.innerHeight * 0.4));
+    await page.waitForTimeout(150);
+    await page.evaluate(() => window.scrollTo(0, window.innerHeight * 0.35));
     await expect(page.locator(".menu-trigger")).toHaveAttribute(
       "data-visible",
       "true",
     );
+    // The trigger grows from scale(0); wait for the real hit box before
+    // moving the pointer, or the first hit test lands on the hero behind it.
+    await expect
+      .poll(
+        async () =>
+          (await page.locator(".menu-trigger").boundingBox())?.width ?? 0,
+      )
+      .toBeGreaterThan(40);
     await expect(label).toHaveText("OPEN");
   });
 
@@ -725,14 +778,35 @@ test.describe("custom cursor", () => {
   }) => {
     await page.goto("/");
     await expect(page.locator("html")).toHaveAttribute("data-cursor", "on");
+    // The hero loader keeps the trigger inert until it hands over; wait for
+    // the real interactive state instead of racing the manual override.
+    await expect(page.locator("html")).toHaveAttribute(
+      "data-hero-phase",
+      "done",
+    );
+    await expect(page.locator(".menu-trigger")).toHaveCSS(
+      "pointer-events",
+      "auto",
+    );
 
-    await page.evaluate(() => {
-      document.querySelector(".menu-trigger")?.setAttribute("data-visible", "true");
-    });
+    // Reveal the trigger the way a visitor does: scroll past the hero, then
+    // nudge back up so the header stops suppressing it. The manual
+    // data-visible override raced the loader and the header's own state.
+    await page.evaluate(() => window.scrollTo(0, window.innerHeight * 0.4));
+    await page.waitForTimeout(150);
+    await page.evaluate(() => window.scrollTo(0, window.innerHeight * 0.35));
     await expect(page.locator(".menu-trigger")).toHaveAttribute(
       "data-visible",
       "true",
     );
+    // The trigger grows from scale(0); wait for the real hit box before
+    // moving the pointer, or the first hit test lands on the hero behind it.
+    await expect
+      .poll(
+        async () =>
+          (await page.locator(".menu-trigger").boundingBox())?.width ?? 0,
+      )
+      .toBeGreaterThan(40);
 
     const label = page.locator(".cursor-magnetic__label");
     const trigger = page.locator(".menu-trigger");
@@ -818,14 +892,35 @@ test.describe("custom cursor", () => {
   }) => {
     await page.goto("/");
     await expect(page.locator("html")).toHaveAttribute("data-cursor", "on");
+    // The hero loader keeps the trigger inert until it hands over; wait for
+    // the real interactive state instead of racing the manual override.
+    await expect(page.locator("html")).toHaveAttribute(
+      "data-hero-phase",
+      "done",
+    );
+    await expect(page.locator(".menu-trigger")).toHaveCSS(
+      "pointer-events",
+      "auto",
+    );
 
-    await page.evaluate(() => {
-      document.querySelector(".menu-trigger")?.setAttribute("data-visible", "true");
-    });
+    // Reveal the trigger the way a visitor does: scroll past the hero, then
+    // nudge back up so the header stops suppressing it. The manual
+    // data-visible override raced the loader and the header's own state.
+    await page.evaluate(() => window.scrollTo(0, window.innerHeight * 0.4));
+    await page.waitForTimeout(150);
+    await page.evaluate(() => window.scrollTo(0, window.innerHeight * 0.35));
     await expect(page.locator(".menu-trigger")).toHaveAttribute(
       "data-visible",
       "true",
     );
+    // The trigger grows from scale(0); wait for the real hit box before
+    // moving the pointer, or the first hit test lands on the hero behind it.
+    await expect
+      .poll(
+        async () =>
+          (await page.locator(".menu-trigger").boundingBox())?.width ?? 0,
+      )
+      .toBeGreaterThan(40);
 
     const trigger = page.locator(".menu-trigger");
     const triggerBox = await trigger.boundingBox();

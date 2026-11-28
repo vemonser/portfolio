@@ -15,7 +15,8 @@ export type CursorRole =
   | "emphasis"
   | "text"
   | "disabled"
-  | "close";
+  | "close"
+  | "hidden";
 
 export const ROLE_LABELS: Partial<Record<CursorRole, string>> = {
   link: "OPEN",
@@ -50,6 +51,8 @@ export function roleFromDataset(value: string | undefined): CursorRole | null {
       return "disabled";
     case "close":
       return "close";
+    case "hidden":
+      return "hidden";
     default:
       return null;
   }

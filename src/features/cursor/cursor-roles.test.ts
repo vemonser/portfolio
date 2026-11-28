@@ -16,6 +16,7 @@ describe("cursor roles", () => {
     expect(roleFromDataset("text")).toBe("text");
     expect(roleFromDataset("disabled")).toBe("disabled");
     expect(roleFromDataset("close")).toBe("close");
+    expect(roleFromDataset("hidden")).toBe("hidden");
   });
 
   it("returns null for unknown or missing values", () => {
@@ -32,5 +33,6 @@ describe("cursor roles", () => {
     expect(ROLE_LABELS.play).toBe("PLAY");
     expect(ROLE_LABELS.hello).toBe("HELLO");
     expect(ROLE_LABELS.visit).toBe("VISIT");
+    expect(ROLE_LABELS.hidden).toBeUndefined();
   });
 });

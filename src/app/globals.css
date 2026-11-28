@@ -414,7 +414,7 @@ html.lenis body {
   align-items: center;
   gap: var(--space-1);
   padding-inline: var(--space-3);
-  border: 1px solid var(--line-hairline);
+  border: 1px solid var(--line-strong);
   border-radius: 999px;
   font-family: var(--font-label);
   font-size: var(--text-label);
