@@ -4,6 +4,10 @@
  * Re-runnable (idempotent): overwrites its own output. Run `pnpm capture:work`
  * whenever a live site changes. Standalone: guards main() behind direct
  * invocation so tests can import CAPTURE_TARGETS without launching a browser.
+ *
+ * The card hover frame is owned by `pnpm capture:thumbs` (its `previewOffset`
+ * is an explicit, clean scroll position), so this script leaves that one file
+ * alone for every project that defines an offset.
  */
 import { execFileSync } from "node:child_process";
 import { mkdir, rm, stat } from "node:fs/promises";
@@ -13,9 +17,12 @@ import { pathToFileURL } from "node:url";
 import { chromium } from "@playwright/test";
 import sharp from "sharp";
 
+import { projects } from "../src/content/projects/projects.ts";
+import { thumbnailOverrides } from "./thumbnails.config.ts";
+
 export const CAPTURE_TARGETS = [
   { slug: "anom-creative", url: "https://anomcreative.com/" },
-  { slug: "fambam", url: "https://fambam.vemonser7.workers.dev/" },
+  { slug: "fambam", url: "https://fambam-chi.vercel.app/" },
   { slug: "advrt", url: "https://advrt.vercel.app/" },
   { slug: "al-ghaith", url: "https://alghaithac.com/" },
 ];
@@ -57,6 +64,13 @@ async function saveWebp(pngBuffer, outPath) {
 }
 
 async function captureStills(browser, target, outDir) {
+  const project = projects.find((entry) => entry.slug === target.slug);
+  const hoverName = project?.imageHover
+    ? path.basename(project.imageHover)
+    : null;
+  const ownsHover = thumbnailOverrides[target.slug]?.previewOffset !== undefined;
+  const writes = (name) => !(ownsHover && name === hoverName);
+
   // Desktop — deviceScaleFactor 2 for crisp frames; video context stays 1×.
   const desktop = await browser.newContext({
     viewport: DESKTOP,
@@ -67,9 +81,13 @@ async function captureStills(browser, target, outDir) {
   await settle(dPage);
   await saveWebp(await dPage.screenshot({ type: "png" }), `${outDir}/hero.webp`);
   await scrollToFraction(dPage, 0.45);
-  await saveWebp(await dPage.screenshot({ type: "png" }), `${outDir}/mid-1.webp`);
+  if (writes("mid-1.webp")) {
+    await saveWebp(await dPage.screenshot({ type: "png" }), `${outDir}/mid-1.webp`);
+  }
   await scrollToFraction(dPage, 0.9);
-  await saveWebp(await dPage.screenshot({ type: "png" }), `${outDir}/mid-2.webp`);
+  if (writes("mid-2.webp")) {
+    await saveWebp(await dPage.screenshot({ type: "png" }), `${outDir}/mid-2.webp`);
+  }
   await desktop.close();
 
   // Mobile — three screens.

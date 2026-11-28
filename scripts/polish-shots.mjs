@@ -17,6 +17,7 @@ const routes = (
   "/,/work,/about,/contact,/work/anom-creative,/lab/hero"
 ).split(",");
 const widths = (process.argv[4] ?? "1440,390").split(",").map(Number);
+const full = process.env.FULL === "1";
 const PORT = Number(process.env.PORT ?? 3000);
 
 await fs.mkdir(out, { recursive: true });
@@ -31,6 +32,9 @@ for (const route of routes) {
     await page.goto(`http://localhost:${PORT}${route}`, {
       waitUntil: "networkidle",
     });
+    await page.addStyleTag({
+      content: ".cursor-layer { display: none !important; }",
+    });
     await page.evaluate(() => document.fonts.ready);
     await page.waitForTimeout(width <= 430 ? 1800 : 2500);
 
@@ -38,7 +42,7 @@ for (const route of routes) {
       route === "/" ? "home" : route.replace(/^\//, "").replace(/\//g, "-");
     await page.screenshot({
       path: path.join(out, `${slug}-${width}.png`),
-      fullPage: false,
+      fullPage: full,
     });
 
     if (route === "/" && width === 1440) {

@@ -8,18 +8,18 @@ export const projectThumbnails: Record<
 > = {
   "fambam": {
     "src": "/projects/fambam.webp",
-    "blurDataURL": "data:image/webp;base64,UklGRkQAAABXRUJQVlA4IDgAAACwAwCdASoYAA8APzmGu1QvKSYjMAgB4CcJZwDImCHWea9x8SAegAD3kLyOAqYZXX8Ro89R2wAAAA=="
+    "blurDataURL": "data:image/webp;base64,UklGRl4AAABXRUJQVlA4IFIAAACwAwCdASoYAA8APzmEuVOvKKWisAgB4CcJZQDCgCHcOQA3xyunQAD+yJnjf8iDg9LzcVBb7opzlqKlUxoDGPGHgRtc4tJWLFscZVn28vWbAAAA"
   },
   "anom-creative": {
     "src": "/projects/anom-creative.webp",
-    "blurDataURL": "data:image/webp;base64,UklGRmIAAABXRUJQVlA4IFYAAABwAwCdASoYAA8APzmQvlWvKqajMAgB4CcJQAALeaZbDpGcvsAA/uL+ZC+sCDWhuK4CXe3TvDpd2PkAtpISLA5WB2yaT4Oe0rSCk8nEG2a2RTEt2v74AA=="
+    "blurDataURL": "data:image/webp;base64,UklGRmgAAABXRUJQVlA4IFwAAABwAwCdASoYAA8APzmEuVOvKKWisAgB4CcJQAALeaZbDpGmt+AA/uL+ZC+sCDWhuK4CXe3TvDpd2PymG0R6H4edPKCaooE84gw6ipC/EfVpbdWyKYlwguIaIgAAAA=="
   },
   "advrt": {
     "src": "/projects/advrt.webp",
-    "blurDataURL": "data:image/webp;base64,UklGRlAAAABXRUJQVlA4IEQAAABQAwCdASoYAA8APzmGuVOvKSWisAgB4CcJaQAAP+lsX59YgAD+qe3Ghe3PRquTfwpuLnTub6Y/1NNGK57JO13RIbgAAA=="
+    "blurDataURL": "data:image/webp;base64,UklGRkwAAABXRUJQVlA4IEAAAADwAwCdASoYAA8APzmGulQvKSWjMAgB4CcJaQAAV9ImQ/JIt/U/2I2gAP54wGZu+1fFmJHQB5Xyyg94TyQNywAA"
   },
   "al-ghaith": {
     "src": "/projects/al-ghaith.webp",
-    "blurDataURL": "data:image/webp;base64,UklGRlgAAABXRUJQVlA4IEwAAACwAwCdASoYAA8APzmMvlUvKaajMAgB4CcJYwDKAF31yzXjRBgyAAD9HvonOBedFeNPlS4mhQzD9xdMBm+zZ6MtlE0OJM6Sf2q5gAAA"
+    "blurDataURL": "data:image/webp;base64,UklGRlYAAABXRUJQVlA4IEoAAACQAwCdASoYAA8APzmGulOvKSWisAgB4CcJYwC7ABIaLQQSzj3gAPx28TcbbKP5dwe/plnbFwE1BDnif+xi1wPcSxmq9TJ/aAAAAA=="
   }
 };

@@ -1,14 +1,18 @@
 /**
- * Deterministic project thumbnails.
+ * Deterministic project thumbnails and card hover frames.
  *
  * Captures each live site at 1440×900 with deviceScaleFactor 2, waits for the
- * intro/WebGL frame to settle, and writes a 16:10 WebP plus a tiny blur data
- * URL. A `<slug>.manual.(webp|png|jpg)` beside the output always wins.
+ * real intro/overlay to go (not just a timer), freezes a video on a chosen
+ * frame where needed, and writes a 16:10 WebP plus a tiny blur data URL. The
+ * same pass writes the project's card hover frame at an explicit
+ * `previewOffset` and builds one contact sheet with both rows.
+ *
+ * A `<slug>.manual.(webp|png|jpg)` beside the output always wins.
  *
  * Run: pnpm capture:thumbs
  *      pnpm capture:thumbs -- --only anom-creative
  */
-import { chromium, type Page } from "@playwright/test";
+import { chromium, type Browser, type Page } from "@playwright/test";
 import fs from "node:fs/promises";
 import path from "node:path";
 import sharp from "sharp";
@@ -21,6 +25,7 @@ import {
 
 const ROOT = process.cwd();
 const OUT_DIR = path.join(ROOT, "public/projects");
+const WORK_DIR = path.join(ROOT, "public/work");
 const GENERATED = path.join(
   ROOT,
   "src/content/projects/thumbnails.generated.ts",
@@ -63,11 +68,31 @@ async function manualPath(slug: string): Promise<string | null> {
   return null;
 }
 
-async function settle(page: Page, selector?: string, delay = 0) {
-  if (selector) {
-    await page.waitForSelector(selector, { timeout: 30_000 }).catch(() => {});
-  }
+/** True when an element is detached, display:none, invisible or transparent. */
+function goneExpression(selector: string) {
+  return (sel: string) => {
+    const elements = [...document.querySelectorAll(sel)];
+    if (elements.length === 0) return true;
+    return elements.every((element) => {
+      const style = getComputedStyle(element);
+      const box = element.getBoundingClientRect();
+      return (
+        style.display === "none" ||
+        style.visibility === "hidden" ||
+        Number(style.opacity) === 0 ||
+        (box.width === 0 && box.height === 0)
+      );
+    });
+  };
+}
 
+async function waitForGone(page: Page, selector: string) {
+  await page
+    .waitForFunction(goneExpression(selector), selector, { timeout: 30_000 })
+    .catch(() => {});
+}
+
+async function settle(page: Page) {
   await page.evaluate(async () => {
     await document.fonts.ready;
 
@@ -88,24 +113,140 @@ async function settle(page: Page, selector?: string, delay = 0) {
       new Promise((resolve) => setTimeout(resolve, 10_000)),
     ]);
   });
+}
 
-  if (delay > 0) await page.waitForTimeout(delay);
+async function nextFrames(page: Page, count = 2) {
+  await page.evaluate(
+    (frames) =>
+      new Promise<void>((resolve) => {
+        let left = frames;
+        const tick = () => {
+          left -= 1;
+          if (left <= 0) resolve();
+          else requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+      }),
+    count,
+  );
+}
+
+async function scrollTo(page: Page, y: number) {
+  await page.evaluate((value) => window.scrollTo(0, value), y);
+  await nextFrames(page);
+}
+
+/** Walk the page once so lazy media loads and scroll reveals fire. */
+async function scrollThrough(page: Page) {
+  const height = await page.evaluate(() => document.body.scrollHeight);
+  for (let y = 0; y < height; y += 700) {
+    await page.evaluate((value) => window.scrollTo(0, value), y);
+    await page.waitForTimeout(90);
+  }
+  await scrollTo(page, 0);
+  await page.waitForTimeout(300);
+}
+
+/**
+ * Pause the largest visible video (or the configured one) on a chosen frame
+ * and wait for the seek to paint. A paused frame cannot be motion-blurred.
+ */
+async function freezeVideo(
+  page: Page,
+  video: { selector?: string; time: number },
+) {
+  const result = await page.evaluate(async ({ selector, time }) => {
+    const candidates = (selector
+      ? [...document.querySelectorAll(selector)]
+      : [...document.querySelectorAll("video")]) as HTMLVideoElement[];
+    const element = candidates
+      .filter((candidate) => {
+        const box = candidate.getBoundingClientRect();
+        return (
+          box.width > 200 &&
+          box.height > 100 &&
+          box.bottom > 0 &&
+          box.top < window.innerHeight
+        );
+      })
+      .sort((a, b) => {
+        const boxA = a.getBoundingClientRect();
+        const boxB = b.getBoundingClientRect();
+        return boxB.width * boxB.height - boxA.width * boxA.height;
+      })[0];
+
+    if (!element) return { ok: false, reason: "no visible video" };
+
+    element.pause();
+    if (element.readyState < 1) {
+      await new Promise<void>((resolve) => {
+        const done = () => {
+          element.removeEventListener("loadedmetadata", done);
+          resolve();
+        };
+        element.addEventListener("loadedmetadata", done);
+        setTimeout(done, 5_000);
+      });
+    }
+
+    const duration = Number.isFinite(element.duration)
+      ? element.duration
+      : time;
+    const target = Math.min(
+      Math.max(0, time),
+      Math.max(0, duration - 0.05),
+    );
+
+    if (Math.abs(element.currentTime - target) > 0.01) {
+      await new Promise<void>((resolve) => {
+        const done = () => {
+          element.removeEventListener("seeked", done);
+          resolve();
+        };
+        element.addEventListener("seeked", done);
+        element.currentTime = target;
+        setTimeout(done, 5_000);
+      });
+    }
+
+    element.pause();
+    await new Promise<void>((resolve) => {
+      requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
+    });
+
+    return {
+      ok: true,
+      currentTime: element.currentTime,
+      paused: element.paused,
+    };
+  }, video);
+
+  if (!result.ok) throw new Error(`video: ${result.reason}`);
+
+  // A paused video still needs one paint before the screenshot.
+  await page.waitForTimeout(120);
+  return result;
 }
 
 type Crop = { left: number; top: number; width: number; height: number };
+
+/** Element box in CSS pixels; converted to screenshot pixels by the caller. */
+async function screenshotCrop(page: Page, selector: string): Promise<Crop> {
+  const box = await page.locator(selector).first().boundingBox();
+  if (!box) throw new Error(`cropToSelector: ${selector} has no box`);
+
+  return { left: box.x, top: box.y, width: box.width, height: box.height };
+}
 
 async function toThumb(buffer: Buffer, crop?: Crop) {
   let image = sharp(buffer);
 
   if (crop) {
-    const meta = await image.metadata();
-    const width = meta.width ?? VIEWPORT.width * 2;
-    const height = meta.height ?? VIEWPORT.height * 2;
     image = image.extract({
-      left: Math.round(crop.left * width),
-      top: Math.round(crop.top * height),
-      width: Math.round(crop.width * width),
-      height: Math.round(crop.height * height),
+      left: Math.round(crop.left),
+      top: Math.round(crop.top),
+      width: Math.round(crop.width),
+      height: Math.round(crop.height),
     });
   }
 
@@ -129,7 +270,61 @@ async function toThumb(buffer: Buffer, crop?: Crop) {
   };
 }
 
-async function capture(project: (typeof projects)[number]): Promise<Thumb> {
+async function toHover(buffer: Buffer) {
+  return sharp(buffer)
+    .resize(VIEWPORT.width * 2, VIEWPORT.height * 2, {
+      fit: "cover",
+      position: "top",
+    })
+    .webp({ quality: 85 })
+    .toBuffer();
+}
+
+function hoverPath(project: (typeof projects)[number]) {
+  if (!project.imageHover) return null;
+  return path.join(ROOT, "public", project.imageHover.replace(/^\//, ""));
+}
+
+async function preparePage(
+  page: Page,
+  override: (typeof thumbnailOverrides)[string],
+) {
+  await page.addStyleTag({ content: HIDE_CSS });
+  if (override.css) await page.addStyleTag({ content: override.css });
+
+  if (override.click) {
+    await page
+      .locator(override.click)
+      .first()
+      .click({ timeout: 5_000 })
+      .catch(() => {});
+  }
+
+  if (override.waitForSelector) {
+    await page
+      .waitForSelector(override.waitForSelector, { timeout: 30_000 })
+      .catch(() => {});
+  }
+  if (override.waitForGone) await waitForGone(page, override.waitForGone);
+
+  await settle(page);
+
+  if (override.video) await freezeVideo(page, override.video);
+
+  if (override.scrollY) {
+    await scrollTo(page, override.scrollY);
+  } else {
+    await scrollTo(page, 0);
+  }
+
+  await nextFrames(page);
+  await page.waitForTimeout(override.extraDelay ?? DEFAULT_EXTRA_DELAY);
+}
+
+async function capture(
+  browser: Browser,
+  project: (typeof projects)[number],
+): Promise<Thumb> {
   if (!project.url) throw new Error(`${project.slug}: no live URL`);
 
   const override = thumbnailOverrides[project.slug] ?? {};
@@ -139,11 +334,14 @@ async function capture(project: (typeof projects)[number]): Promise<Thumb> {
     console.log(`· ${project.slug}: manual override ${path.basename(manual)}`);
     const { webp, blurDataURL } = await toThumb(await fs.readFile(manual));
     await fs.writeFile(path.join(OUT_DIR, `${project.slug}.webp`), webp);
-    return { slug: project.slug, src: `/projects/${project.slug}.webp`, blurDataURL };
+    return {
+      slug: project.slug,
+      src: `/projects/${project.slug}.webp`,
+      blurDataURL,
+    };
   }
 
   console.log(`· ${project.slug}: ${project.url}`);
-  const browser = await chromium.launch();
   const context = await browser.newContext({
     viewport: VIEWPORT,
     deviceScaleFactor: 2,
@@ -161,36 +359,71 @@ async function capture(project: (typeof projects)[number]): Promise<Thumb> {
       .waitForLoadState("networkidle", { timeout: 20_000 })
       .catch(() => {});
 
-    await page.addStyleTag({ content: HIDE_CSS });
-    if (override.css) await page.addStyleTag({ content: override.css });
+    await preparePage(page, override);
 
-    if (override.click) {
-      await page
-        .locator(override.click)
-        .first()
-        .click({ timeout: 5_000 })
-        .catch(() => {});
-    }
-
-    if (override.scrollY) {
-      await page.evaluate((y) => window.scrollTo(0, y), override.scrollY);
-    } else {
-      await page.evaluate(() => window.scrollTo(0, 0));
-    }
-
-    await settle(
-      page,
-      override.waitForSelector,
-      override.extraDelay ?? DEFAULT_EXTRA_DELAY,
-    );
+    const box = override.cropToSelector
+      ? await screenshotCrop(page, override.cropToSelector)
+      : undefined;
 
     const buffer = await page.screenshot({ type: "png", timeout: 30_000 });
-    const { webp, blurDataURL } = await toThumb(buffer, override.crop);
+    const meta = await sharp(buffer).metadata();
+    const scaleX = (meta.width ?? VIEWPORT.width * 2) / VIEWPORT.width;
+    const scaleY = (meta.height ?? VIEWPORT.height * 2) / VIEWPORT.height;
+
+    const crop: Crop | undefined = box
+      ? {
+          left: box.left * scaleX,
+          top: box.top * scaleY,
+          width: box.width * scaleX,
+          height: box.height * scaleY,
+        }
+      : override.crop
+        ? {
+            left: override.crop.left * (meta.width ?? VIEWPORT.width * 2),
+            top: override.crop.top * (meta.height ?? VIEWPORT.height * 2),
+            width: override.crop.width * (meta.width ?? VIEWPORT.width * 2),
+            height: override.crop.height * (meta.height ?? VIEWPORT.height * 2),
+          }
+        : undefined;
+
+    const { webp, blurDataURL } = await toThumb(buffer, crop);
     await fs.writeFile(path.join(OUT_DIR, `${project.slug}.webp`), webp);
-    return { slug: project.slug, src: `/projects/${project.slug}.webp`, blurDataURL };
+
+    // Hover frame: an explicit scroll offset, never an arbitrary fraction.
+    const target = hoverPath(project);
+    if (target) {
+      await fs.mkdir(path.dirname(target), { recursive: true });
+
+      if (override.previewOffset == null) {
+        // No clean section: keep the same image so the crossfade is a no-op
+        // and the card falls back to the scale-only hover.
+        await fs.writeFile(target, await toHover(buffer));
+        console.log(`  hover: scale only`);
+      } else {
+        await scrollThrough(page);
+        await scrollTo(page, override.previewOffset);
+        await settle(page);
+        await nextFrames(page);
+        await page.waitForTimeout(override.extraDelay ?? DEFAULT_EXTRA_DELAY);
+
+        const hover = await page.screenshot({
+          type: "png",
+          timeout: 30_000,
+        });
+        await fs.writeFile(target, await toHover(hover));
+        console.log(
+          `  hover: ${project.imageHover} @ ${override.previewOffset}px`,
+        );
+      }
+    }
+
+    return {
+      slug: project.slug,
+      src: `/projects/${project.slug}.webp`,
+      blurDataURL,
+    };
   } finally {
     await context.close();
-    await browser.close();
   }
 }
 
@@ -198,21 +431,50 @@ async function contactSheet(thumbs: Thumb[]) {
   const cell = { width: 720, height: 450 };
   const gap = 16;
   const width = thumbs.length * cell.width + (thumbs.length - 1) * gap;
+  const height = cell.height * 2 + gap;
 
-  const composites = await Promise.all(
-    thumbs.map(async (thumb, index) => ({
-      input: await sharp(path.join(OUT_DIR, `${thumb.slug}.webp`))
-        .resize(cell.width, cell.height, { fit: "cover" })
-        .toBuffer(),
-      left: index * (cell.width + gap),
-      top: 0,
-    })),
-  );
+  const empty = await sharp({
+    create: {
+      width: cell.width,
+      height: cell.height,
+      channels: 3,
+      background: { r: 23, g: 22, b: 20 },
+    },
+  })
+    .png()
+    .toBuffer();
+
+  const composites = [];
+  for (const [row, source] of ["thumb", "hover"].entries()) {
+    for (const [index, thumb] of thumbs.entries()) {
+      let input = empty;
+      if (source === "thumb") {
+        input = await sharp(path.join(OUT_DIR, `${thumb.slug}.webp`))
+          .resize(cell.width, cell.height, { fit: "cover" })
+          .toBuffer();
+      } else {
+        const project = projects.find((entry) => entry.slug === thumb.slug);
+        const file = project ? hoverPath(project) : null;
+        if (file) {
+          input = await sharp(file)
+            .resize(cell.width, cell.height, { fit: "cover" })
+            .toBuffer()
+            .catch(() => empty);
+        }
+      }
+
+      composites.push({
+        input,
+        left: index * (cell.width + gap),
+        top: row * (cell.height + gap),
+      });
+    }
+  }
 
   await sharp({
     create: {
       width,
-      height: cell.height,
+      height,
       channels: 3,
       background: { r: 11, g: 11, b: 10 },
     },
@@ -230,18 +492,23 @@ async function main() {
   const manifest: Record<string, { src: string; blurDataURL: string }> =
     JSON.parse(await fs.readFile(MANIFEST, "utf8").catch(() => "{}"));
 
+  const browser = await chromium.launch();
   const captured: Thumb[] = [];
-  for (const project of selected) {
-    try {
-      const thumb = await capture(project);
-      captured.push(thumb);
-      manifest[thumb.slug] = {
-        src: thumb.src,
-        blurDataURL: thumb.blurDataURL,
-      };
-    } catch (error) {
-      console.error(`✗ ${project.slug}:`, (error as Error).message);
+  try {
+    for (const project of selected) {
+      try {
+        const thumb = await capture(browser, project);
+        captured.push(thumb);
+        manifest[thumb.slug] = {
+          src: thumb.src,
+          blurDataURL: thumb.blurDataURL,
+        };
+      } catch (error) {
+        console.error(`✗ ${project.slug}:`, (error as Error).message);
+      }
     }
+  } finally {
+    await browser.close();
   }
 
   if (captured.length === 0) {
@@ -270,7 +537,9 @@ export const projectThumbnails: Record<
 
   console.log(`\n${captured.length} captured → public/projects/`);
   console.log(`${all.length} total thumbnails in the manifest`);
-  console.log("contact sheet → public/projects/contact-sheet.webp");
+  console.log(
+    "contact sheet → public/projects/contact-sheet.webp (thumbnails + hover frames)",
+  );
 }
 
 await main();
