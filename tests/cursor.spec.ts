@@ -122,12 +122,23 @@ test.describe("cursor system", () => {
     await shot(page, "text");
   });
 
-  test("header pill and footer links use hide and link", async ({ page }) => {
+  test("header pill, round CTA and footer links use link", async ({ page }) => {
     await settle(page, "/work");
     await page.locator(".header-cta").hover();
     await page.waitForTimeout(300);
-    expect((await cursorInfo(page)).state).toBe("hide");
+    const pill = await cursorInfo(page);
+    expect(pill.state).toBe("link");
+    expect(pill.dotWidth).toBeCloseTo(44, 0);
     await shot(page, "header-pill");
+
+    const round = page
+      .locator('[data-section="contact-cta"] a.bg-lime')
+      .first();
+    await round.scrollIntoViewIfNeeded();
+    await round.hover();
+    await page.waitForTimeout(400);
+    expect((await cursorInfo(page)).state).toBe("link");
+    await shot(page, "round-button");
 
     const footerLink = page.locator("footer a").first();
     await footerLink.scrollIntoViewIfNeeded();
@@ -135,6 +146,20 @@ test.describe("cursor system", () => {
     await page.waitForTimeout(300);
     expect((await cursorInfo(page)).state).toBe("link");
     await shot(page, "footer-link");
+  });
+
+  test("a stationary pointer re-resolves after a scroll", async ({ page }) => {
+    await settle(page, "/work");
+    const link = page.locator(".site-header__link").first();
+    await link.hover();
+    await page.waitForTimeout(300);
+    expect((await cursorInfo(page)).state).toBe("link");
+
+    // The header is absolute and scrolls away; the pointer stays put.
+    await page.evaluate(() => window.scrollTo(0, 500));
+    await page.waitForTimeout(500);
+    expect((await cursorInfo(page)).state).not.toBe("link");
+    await shot(page, "after-scroll");
   });
 
 

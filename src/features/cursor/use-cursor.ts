@@ -95,8 +95,13 @@ export function useCursor(): {
       return "default";
     };
 
-    // The one delegated listener. Hit-testing here (not pointerover per
-    // component) keeps every state in one place.
+    // The one delegated pointer listener. Hit-testing here (not pointerover
+    // per component) keeps every state in one place.
+    const updateState = () => {
+      if (!hasPosition || html.dataset.cursorVisible !== "true") return;
+      setState(resolveState(document.elementFromPoint(targetX, targetY)));
+    };
+
     const onMove = (event: PointerEvent) => {
       if (event.pointerType === "touch") return;
       targetX = event.clientX;
@@ -106,9 +111,12 @@ export function useCursor(): {
       html.dataset.cursorVisible = "true";
       if (!reduced.matches) motion.magnetize(targetX, targetY);
       motion.move(targetX, targetY);
-
-      setState(resolveState(document.elementFromPoint(targetX, targetY)));
+      updateState();
     };
+
+    // A stationary pointer must not keep a state after the page moves under
+    // it (hover a card, then scroll): re-run the same hit-test on scroll.
+    const onScroll = () => updateState();
 
     const onLeave = () => {
       motion.releaseMagnets();
@@ -151,11 +159,15 @@ export function useCursor(): {
     document.addEventListener("pointermove", onMove, { passive: true });
     document.addEventListener("pointerleave", onLeave);
     document.addEventListener("visibilitychange", onVisibility);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
 
     return () => {
       document.removeEventListener("pointermove", onMove);
       document.removeEventListener("pointerleave", onLeave);
       document.removeEventListener("visibilitychange", onVisibility);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
       unsubscribeMenu();
       gsap.killTweensOf(label);
       motion.destroy();
