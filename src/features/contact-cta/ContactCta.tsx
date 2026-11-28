@@ -20,7 +20,7 @@ export default function ContactCta() {
       className="page-shell section-pad border-t border-[var(--line-hairline)]"
     >
       <div>
-        <ChapterLabel index={3}>{cta.label}</ChapterLabel>
+        <ChapterLabel>{cta.label}</ChapterLabel>
 
         <TextReveal
           id="cta-title"

@@ -33,7 +33,7 @@ export default function NextProject({ project, label }: Props) {
         <TextReveal
           as="span"
           split="words"
-          className="font-display text-display-2 font-semibold transition-colors duration-[var(--dur-base)] group-hover:text-lime"
+          className="font-display text-display-2 font-semibold uppercase transition-colors duration-[var(--dur-base)] group-hover:text-lime"
         >
           {project.title}
         </TextReveal>

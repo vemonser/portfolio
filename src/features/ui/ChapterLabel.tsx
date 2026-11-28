@@ -16,8 +16,8 @@ type Props = {
  *
  * The chapter number is a stable identity, not a per-page counter: Intro is
  * 01, Work 02, About 03, Contact 04, on whatever page they appear. The closing
- * Contact block and the Contact page are the same chapter (04), so they never
- * show two different numbers for one chapter.
+ * Contact block is a repeat of the Contact chapter, so it omits the number and
+ * reads as the same place rather than a new chapter.
  */
 export default function ChapterLabel({ index, children }: Props) {
   return (

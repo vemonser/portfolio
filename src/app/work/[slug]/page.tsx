@@ -74,7 +74,7 @@ export default async function ProjectPage({ params }: Props) {
           <ChapterLabel>{copy.project.caseStudy}</ChapterLabel>
 
           <PageTitle>
-            <TextReveal as="h1" className={`${displayTitle} mt-[var(--space-2)]`}>
+            <TextReveal as="h1" className={`${displayTitle} mt-[var(--space-2)] uppercase`}>
               {project.title}
             </TextReveal>
           </PageTitle>
@@ -207,7 +207,7 @@ export default async function ProjectPage({ params }: Props) {
         ) : null}
       </article>
 
-      <div className="mt-[var(--space-8)]">
+      <div className="mt-[var(--space-7)]">
         <NextProject project={next} label={copy.project.next} />
       </div>
     </PageFrame>

@@ -47,10 +47,10 @@ test.describe("chapter numbering", () => {
     await expect(cta).toContainText("Contact");
     await expect(cta.locator(".chapter-label__index")).toHaveCount(0);
 
-    await expect(page.locator("main .chapter-label__index")).toHaveText("04");
+    await expect(page.locator("main .chapter-label__index")).toHaveText("03");
 
     await page.goto("/contact");
-    await expect(page.locator("main .chapter-label__index")).toHaveText("05");
+    await expect(page.locator("main .chapter-label__index")).toHaveText("04");
   });
 });
 
