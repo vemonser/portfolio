@@ -59,7 +59,7 @@ export const projects: Project[] = [
     stack: ["Next.js", "Payload CMS", "Tailwind", "GSAP", "Lenis", "SSG / SSR"],
     url: "https://fambam-chi.vercel.app/",
     image: "/work/fambam/hero.webp",
-    imageHover: "/work/fambam/mid-1.webp",
+    imageHover: "/work/fambam/mid-2.webp",
     media: [
       {
         kind: "browser",
