@@ -1,0 +1,190 @@
+/*
+ * Shared line / box-border reveal primitives. Lives next to the motion code
+ * in src/features/motion and is imported globally so any host can opt in.
+ *
+ * Model:
+ *   The host keeps its border-width (made transparent) and a pseudo-element
+ *   paints the animated line/frame over the old border box, so there is no
+ *   layout shift. --line-p defaults to 1 so SSR and no-JS visitors still see
+ *   the border; JS sets it to 0 and tweens it to 1 on enter (bind-to-reveal-clock
+ *   / use-line-reveal / Line).
+ *
+ * Only transform / clip-path are animated (compositor-friendly). Color changes
+ * (hover / focus / invalid) flow through --line-color on the host and the
+ * pseudo transitions its OWN color: background-color for line pseudo-elements,
+ * border-color for box pseudo-elements. Custom properties are NOT transitioned
+ * on the host (unregistered custom properties do not interpolate).
+ *
+ * pseudo selection: single-edge lines draw on ::after by default. Add
+ * .line-pseudo-before to draw on ::before instead (e.g. when ::after is taken
+ * by an underline). edge="y" always uses ::before (top) and ::after (bottom).
+ */
+
+.line-host {
+  --line-p: 1;
+  --line-color: var(--line-hairline);
+  --line-w: 1px;
+  --line-origin: left;
+  /* Force the host border transparent so only the pseudo paints the line.
+     !important beats any leftover border-color utility we might miss in
+     migration; width utilities (border-t / border-b / border-y / border-s-2)
+     are kept on the host to reserve space with no layout shift. */
+  border-color: transparent !important;
+  /* position: relative is added by JS only when the host is static. */
+}
+
+/*
+ * Color transitions live on the pseudo, never on transform / clip-path, never
+ * on the host's unregistered custom property.
+ */
+.line-line::before,
+.line-line::after,
+.field__control::before,
+.field__control::after {
+  transition: background-color var(--dur-fast) ease;
+}
+.line-box::before,
+.line-box::after {
+  transition: border-color var(--dur-fast) ease;
+}
+
+/* --- line variant: a single side (top / bottom / start) --- */
+/* default: line drawn on ::after */
+.line-line.edge-top::after,
+.line-line.edge-bottom::after,
+.line-line.edge-start::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  background: var(--line-color);
+}
+.line-line.edge-top::after {
+  inset-inline: 0;
+  inset-block-start: calc(var(--line-w) * -1);
+  height: var(--line-w);
+  transform: scaleX(var(--line-p));
+  transform-origin: var(--line-origin) center;
+}
+.line-line.edge-bottom::after {
+  inset-inline: 0;
+  inset-block-end: calc(var(--line-w) * -1);
+  height: var(--line-w);
+  transform: scaleX(var(--line-p));
+  transform-origin: var(--line-origin) center;
+}
+.line-line.edge-start::after {
+  inset-block: 0;
+  inset-inline-start: calc(var(--line-w) * -1);
+  width: var(--line-w);
+  transform: scaleY(var(--line-p));
+  transform-origin: center top;
+}
+
+/* pseudo="before": draw the same edge on ::before instead. */
+.line-line.edge-top.line-pseudo-before::before,
+.line-line.edge-bottom.line-pseudo-before::before,
+.line-line.edge-start.line-pseudo-before::before {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  background: var(--line-color);
+}
+.line-line.edge-top.line-pseudo-before::before {
+  inset-inline: 0;
+  inset-block-start: calc(var(--line-w) * -1);
+  height: var(--line-w);
+  transform: scaleX(var(--line-p));
+  transform-origin: var(--line-origin) center;
+}
+.line-line.edge-bottom.line-pseudo-before::before {
+  inset-inline: 0;
+  inset-block-end: calc(var(--line-w) * -1);
+  height: var(--line-w);
+  transform: scaleX(var(--line-p));
+  transform-origin: var(--line-origin) center;
+}
+.line-line.edge-start.line-pseudo-before::before {
+  inset-block: 0;
+  inset-inline-start: calc(var(--line-w) * -1);
+  width: var(--line-w);
+  transform: scaleY(var(--line-p));
+  transform-origin: center top;
+}
+
+/* edge="y": ::before draws the top line, ::after the bottom line. */
+.line-line.edge-y::before,
+.line-line.edge-y::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  background: var(--line-color);
+}
+
+.line-line.edge-y::before {
+  inset-inline: 0;
+  inset-block-start: calc(var(--line-w) * -1);
+  height: var(--line-w);
+  transform: scaleX(var(--line-p));
+  transform-origin: var(--line-origin) center;
+}
+
+.line-line.edge-y::after {
+  inset-inline: 0;
+  inset-block-end: calc(var(--line-w) * -1);
+  height: var(--line-w);
+  transform: scaleX(var(--line-p));
+  transform-origin: var(--line-origin) center;
+}
+
+/* --- box variant: full border, keeps border-radius --- */
+.line-box::after {
+  content: "";
+  position: absolute;
+  inset: calc(var(--line-w) * -1);
+  border: var(--line-w) solid var(--line-color);
+  border-radius: inherit;
+  pointer-events: none;
+  clip-path: inset(0 calc((1 - var(--line-p)) * 100%) 0 0);
+  background: transparent;
+}
+
+.line-box.line-pseudo-before::before {
+  content: "";
+  position: absolute;
+  inset: calc(var(--line-w) * -1);
+  border: var(--line-w) solid var(--line-color);
+  border-radius: inherit;
+  pointer-events: none;
+  clip-path: inset(0 calc((1 - var(--line-p)) * 100%) 0 0);
+  background: transparent;
+}
+
+/* Hover/focus color change: set --line-color on the host; the pseudo
+   transitions its own border-color / background-color. Opt in per host with
+   .line-hover-lime (scope via .group:hover for children of a group). */
+.line-host.line-hover-lime:hover,
+.line-host.line-hover-lime:focus-visible,
+.group:hover .line-host.line-hover-lime {
+  --line-color: var(--color-lime);
+}
+
+/*
+ * overflow:hidden hosts clip an inset:-line-w pseudo, so they drop the
+ * border, add the width back as padding, and place the pseudo at inset:0.
+ * Padding compensation is applied by the Line component when overflow is set.
+ */
+.line-host.line-overflow {
+  border: 0 !important;
+}
+.line-box.line-overflow::after,
+.line-box.line-overflow.line-pseudo-before::before {
+  inset: 0;
+}
+
+/* Reduced motion: the border is already at its final state (--line-p: 1), so
+   nothing needs to draw. */
+@media (prefers-reduced-motion: reduce) {
+  .line-host {
+    --line-p: 1;
+  }
+}
