@@ -146,6 +146,10 @@ export function useRouteCurtain() {
         const w = window.innerWidth;
         const h = window.innerHeight;
         phaseRef.current = "cover";
+        // Reset before the push: the incoming page mounts at 0 and parks, so
+        // the exit can drive it up with the retracting edge. Resetting at the
+        // exit was too late — the page had already settled at the old 1.
+        setRevealProgress(0);
 
         if (label) {
           label.textContent = labelText;
@@ -187,7 +191,12 @@ export function useRouteCurtain() {
           );
         }
         // Push partway through the cover; the exit runs on the covered screen.
-        tl.call(push, [], COVER_S * PUSH_AT);
+        // Reset again at the push so the incoming document cannot inherit the
+        // previous page's finished clock while it mounts.
+        tl.call(() => {
+          setRevealProgress(0);
+          push();
+        }, [], COVER_S * PUSH_AT);
 
         // Safety: never stay covered forever.
         window.clearTimeout(safetyTimerRef.current);
@@ -232,6 +241,7 @@ export function useRouteCurtain() {
       const onPopState = () => {
         if (document.documentElement.dataset.pageLoader === "run") return;
         if (phaseRef.current !== "idle") return;
+        setRevealProgress(0);
         const w = window.innerWidth;
         const h = window.innerHeight;
         const labelText = labelFor(location.pathname);
