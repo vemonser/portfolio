@@ -1,57 +1,73 @@
 import { expect, test } from "./support/fixtures";
 
 /**
- * The route transition and the content share one clock. The incoming page must
- * mount parked at 0 (not settled at the previous page's 1) and then rise with
- * the retracting curtain. A controlled clock makes the hand-off deterministic.
+ * The route transition and the content share one clock. These tests pin the
+ * hand-off: the chapter number is already moving while the curtain is still
+ * painted, and the title/lede/media follow in order.
  */
 test.describe("reveal choreography", () => {
   test.use({ viewport: { width: 1440, height: 900 } });
 
-  test("the incoming page is parked, then rises with the curtain", async ({
+  test("the chapter number moves with the curtain, not after it", async ({
     page,
   }) => {
-    await page.clock.install();
     await page.goto("/");
-    await page.clock.runFor(8000);
     await expect(page.locator("html")).toHaveAttribute(
       "data-hero-phase",
       "done",
+      { timeout: 20_000 },
     );
 
     await page.locator(".site-header__link", { hasText: "Work" }).first().click();
+    await page.waitForFunction(
+      () =>
+        document
+          .querySelector(".route-curtain")
+          ?.getAttribute("data-exiting") === "true",
+    );
 
-    // 0.7s: the push has happened (0.5s) but the cover is still up. The new
-    // page must be parked at 0, not settled at the previous page's 1.
-    await page.clock.runFor(700);
-    const parked = await page.evaluate(() => {
-      const number = document.querySelector<HTMLElement>(
-        ".chapter-open .chapter-label__index",
+    const samples: Array<{
+      p: number;
+      curtain: string | null;
+      indexOpacity: number;
+      titleTransform: string;
+    }> = [];
+    for (let i = 0; i < 10; i += 1) {
+      await page.waitForTimeout(70);
+      samples.push(
+        await page.evaluate(() => {
+          const index = document.querySelector<HTMLElement>(
+            ".chapter-label__index",
+          );
+          const title = document.querySelector<HTMLElement>(
+            ".chapter-open h1 .tr-word",
+          );
+          return {
+            p: Number(document.documentElement.dataset.revealProgress ?? 0),
+            curtain:
+              document
+                .querySelector(".route-curtain")
+                ?.getAttribute("data-active") ?? null,
+            indexOpacity: index ? Number(getComputedStyle(index).opacity) : 0,
+            titleTransform: title
+              ? getComputedStyle(title).transform
+              : "none",
+          };
+        }),
       );
-      return {
-        p: Number(document.documentElement.dataset.revealProgress ?? 0),
-        indexOpacity: number ? Number(getComputedStyle(number).opacity) : 0,
-      };
-    });
+    }
 
-    expect(parked.p).toBe(0);
-    expect(parked.indexOpacity).toBe(0);
-
-    // 0.6s later the exit is 0.3s in: the number is visible and the title has
-    // started to rise.
-    await page.clock.runFor(600);
-    const after = await page.evaluate(() => {
-      const number = document.querySelector<HTMLElement>(
-        ".chapter-open .chapter-label__index",
-      );
-      return {
-        p: Number(document.documentElement.dataset.revealProgress ?? 0),
-        indexOpacity: number ? Number(getComputedStyle(number).opacity) : 0,
-      };
-    });
-
-    expect(after.p).toBeGreaterThan(0);
-    expect(after.indexOpacity).toBeGreaterThan(0);
+    // The number is already visible while the curtain is still painted.
+    expect(
+      samples.some(
+        (sample) => sample.curtain === "true" && sample.indexOpacity > 0,
+      ),
+    ).toBe(true);
+    // The clock advanced with the curtain, not after a 200ms hold.
+    expect(samples[0].p).toBeLessThan(0.2);
+    expect(samples.at(-1)!.p).toBeGreaterThan(0.5);
+    // The title is a later window in the same clock.
+    expect(samples.at(-1)!.titleTransform).not.toBe("none");
   });
 
   test("the order is number → label → title → lede → media", async ({
