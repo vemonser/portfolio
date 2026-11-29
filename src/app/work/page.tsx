@@ -34,7 +34,6 @@ export default function WorkPage() {
 
         <TextReveal
           as="p"
-          delay={220}
           className={`${bodyMeasure} mt-[var(--space-3)] text-lede`}
         >
           {copy.workPage.lede(projects.length)}

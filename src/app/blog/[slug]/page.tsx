@@ -87,7 +87,6 @@ export default async function BlogPostPage({ params }: Props) {
 
             <TextReveal
               as="p"
-              delay={220}
               className="m-0 max-w-[52ch] text-lede text-fg-muted"
             >
               {post.excerpt}

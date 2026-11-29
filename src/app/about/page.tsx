@@ -48,7 +48,6 @@ export default function AboutPage() {
               <TextReveal
                 key={paragraph}
                 as="p"
-                delay={index === 0 ? 220 : undefined}
                 className={
                   index === 0
                     ? "about-copy m-0 max-w-[var(--measure-body)] text-lede leading-[1.75] text-fg"

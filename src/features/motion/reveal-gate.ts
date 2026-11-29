@@ -1,15 +1,17 @@
 /**
- * One gate for the initial page load.
+ * One gate for every entrance animation on the site.
  *
- * The page loader covers the first paint, so the content clock is held until
- * it is gone. The route curtain does not use this hold: it sets
- * `data-exiting` and drives `reveal-progress` itself, so the content moves
- * with the retracting surface. `settleOpen` starts the one clock for a direct
- * load; every component subscribes to that clock.
+ * The page loader and the route curtain both cover the page, so a reveal that
+ * runs while either is on screen is wasted — the visitor never sees it. This
+ * module keeps every reveal parked until the page is actually visible, then
+ * holds for a beat so the empty space registers before the first line or image
+ * arrives.
+ *
+ * The gate is intentionally module-level: `TextReveal`, `ImageReveal` and
+ * `Prose` all await the same promise, so a page can never have two different
+ * opinions about when it is allowed to animate.
  */
-import { animateRevealToEnd } from "./reveal-progress";
-
-const HOLD_MS = 0;
+const HOLD_MS = 200;
 /** Loader and curtain both have their own safety nets; this is the last one. */
 const MAX_WAIT_MS = 12_000;
 const CURTAIN_SELECTOR = ".route-curtain";
@@ -27,11 +29,7 @@ function pageLoading(): boolean {
 
 function curtainActive(): boolean {
   const curtain = document.querySelector<HTMLElement>(CURTAIN_SELECTOR);
-  // The exit has begun: the content is allowed to move with the retracting
-  // surface even though the curtain is still painted.
-  return (
-    curtain?.dataset.active === "true" && curtain.dataset.exiting !== "true"
-  );
+  return curtain?.dataset.active === "true";
 }
 
 function blocked(): boolean {
@@ -48,7 +46,6 @@ function settleOpen() {
     waitTimer = 0;
   }
   open = true;
-  animateRevealToEnd();
   const resolve = resolveOpen;
   resolveOpen = null;
   openPromise = null;
@@ -106,7 +103,7 @@ function start() {
     curtainObserver = new MutationObserver(evaluate);
     curtainObserver.observe(curtain, {
       attributes: true,
-      attributeFilter: ["data-active", "data-exiting"],
+      attributeFilter: ["data-active"],
     });
     evaluate();
   };
