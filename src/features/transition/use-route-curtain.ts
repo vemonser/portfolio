@@ -5,6 +5,7 @@ import { useRef } from "react";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
 
+import { setRevealProgress } from "../motion/reveal-progress";
 import {
   BULGE_RATIO,
   COVER_S,
@@ -75,6 +76,8 @@ export function useRouteCurtain() {
           // Already hidden.
         }
         root.dataset.active = "false";
+        root.dataset.exiting = "false";
+        setRevealProgress(1);
       };
 
       const renderCover = (eLead: number, eTrail: number) => {
@@ -106,6 +109,9 @@ export function useRouteCurtain() {
       const playExit = safe(() => {
         if (phaseRef.current !== "exit" && phaseRef.current !== "cover") return;
         phaseRef.current = "exit";
+        // The content starts with the retracting edge, not after it.
+        root.dataset.exiting = "true";
+        setRevealProgress(0);
         const reveal = { t: 0 };
         const tl = gsap.timeline({
           onComplete: () => {
@@ -123,11 +129,13 @@ export function useRouteCurtain() {
             t: 1,
             duration: REVEAL_S,
             ease: "none",
-            onUpdate: () =>
+            onUpdate: () => {
               renderReveal(
                 easeOutExpo(reveal.t),
                 easeOutExpo(trailProgress(reveal.t)),
-              ),
+              );
+              setRevealProgress(easeOutExpo(reveal.t));
+            },
           },
           LABEL_OUT_S,
         );

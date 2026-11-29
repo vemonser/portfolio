@@ -8,6 +8,7 @@ import ContactCta from "@/features/contact-cta/ContactCta";
 import Cursor from "@/features/cursor/Cursor";
 import { PAGE_LOADER_GATE } from "@/features/loader/gate";
 import PageLoader from "@/features/loader/page-loader";
+import RevealGate from "@/features/motion/RevealGate";
 import RouteCurtain from "@/features/transition/RouteCurtain";
 import SiteFooter from "@/features/footer/SiteFooter";
 import SiteHeader from "@/features/navigation/SiteHeader";
@@ -95,6 +96,7 @@ export default function RootLayout({
         <SmoothScroll />
         <WebVitals />
         <PageLoader />
+        <RevealGate />
         <RouteCurtain />
         <RouteFocus />
         <Cursor />

@@ -1267,6 +1267,8 @@ html[data-js="false"] [data-media] {
 .chapter-label__index {
   color: var(--color-lime);
   font-variant-numeric: tabular-nums;
+  opacity: 0;
+  will-change: transform, opacity;
 }
 
 .chapter-label__rule {
@@ -1274,6 +1276,9 @@ html[data-js="false"] [data-media] {
   inline-size: clamp(1.25rem, 4vw, 3rem);
   block-size: 1px;
   background: var(--line-hairline);
+  transform: scaleX(0);
+  transform-origin: left center;
+  will-change: transform;
 }
 
 /* ---------------------------------------------------------------------------
