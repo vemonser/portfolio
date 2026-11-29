@@ -22,8 +22,11 @@ export const trailProgress = (t: number) =>
 export const coverPath = (w: number, h: number, y: number, bulge: number) =>
   `M0 ${h} L0 ${y} Q${w * CTRL_X_RATIO} ${y - bulge} ${w} ${y} L${w} ${h} Z`;
 
+// The exit uses the same bottom-anchored sheet as the cover, but its edge
+// travels downward: the top of the page (the chapter number and the title) is
+// uncovered first and rises with the edge, rather than settling underneath it.
 export const revealPath = (w: number, h: number, y: number, bulge: number) =>
-  `M0 0 L${w} 0 L${w} ${y} Q${w * CTRL_X_RATIO} ${y + bulge} 0 ${y} Z`;
+  `M0 ${h} L0 ${y} Q${w * CTRL_X_RATIO} ${y - bulge} ${w} ${y} L${w} ${h} Z`;
 
 export function labelFor(pathname: string): string {
   const clean = pathname.replace(/\/$/, "") || "/";
