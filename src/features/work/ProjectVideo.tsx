@@ -3,6 +3,8 @@
 import { useEffect, useId, useRef, useState } from "react";
 import type { CSSProperties } from "react";
 
+import Line from "@/features/motion/Line";
+
 type Props = {
   src: string;
   poster: string;
@@ -95,14 +97,16 @@ export default function ProjectVideo({
           type={src.endsWith(".mp4") ? "video/mp4" : "video/webm"}
         />
       </video>
-      <button
+      <Line
+        as="button"
+        variant="box"
         type="button"
         onClick={toggle}
         aria-controls={videoId}
-        className="absolute bottom-3 right-3 z-10 inline-flex min-h-11 items-center border border-bone/30 bg-black/70 px-3 py-2 font-label text-t-12 uppercase tracking-[var(--track)] text-bone backdrop-blur-sm transition-colors duration-200 hover:border-lime hover:text-lime"
+        className="absolute bottom-3 right-3 z-10 inline-flex min-h-11 items-center border px-3 py-2 font-label text-t-12 uppercase tracking-[var(--track)] text-bone backdrop-blur-sm transition-colors duration-200 hover:text-lime line-hover-lime"
       >
         {playing ? "Pause recording" : "Play recording"}
-      </button>
+      </Line>
     </div>
   );
 }

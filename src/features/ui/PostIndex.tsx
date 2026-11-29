@@ -5,6 +5,7 @@ import { formatPostDate } from "@/features/blog/format";
 
 import TextReveal from "./TextReveal";
 import { formatNumber } from "./editorial";
+import Line from "@/features/motion/Line";
 
 type Props = {
   posts: BlogPost[];
@@ -32,10 +33,14 @@ export default function PostIndex({ posts, empty }: Props) {
   }
 
   return (
-    <ol className="m-0 list-none border-t border-[var(--line-hairline)] p-0">
+    <Line as="ol" edge="top" className="m-0 list-none border-t p-0">
       {posts.map((post, index) => (
         <li key={post.slug}>
-          <div className="group relative grid gap-[var(--space-2)] border-b border-[var(--line-hairline)] py-[var(--space-4)] md:grid-cols-[7rem_minmax(0,1fr)] md:gap-x-[var(--space-5)]">
+          <Line
+            edge="bottom"
+            index={index}
+            className="group relative grid gap-[var(--space-2)] border-b py-[var(--space-4)] md:grid-cols-[7rem_minmax(0,1fr)] md:gap-x-[var(--space-5)]"
+          >
             <div className="flex items-baseline gap-[var(--space-2)] font-label text-t-14 uppercase tracking-[var(--track)] text-warm md:flex-col md:items-start">
               <span className="text-warm">
                 {formatNumber(index + 1, { pad: 2 })}
@@ -65,9 +70,9 @@ export default function PostIndex({ posts, empty }: Props) {
                 {post.excerpt}
               </TextReveal>
             </div>
-          </div>
+          </Line>
         </li>
       ))}
-    </ol>
+    </Line>
   );
 }

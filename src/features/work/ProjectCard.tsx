@@ -5,6 +5,7 @@ import EditorialMedia from "@/features/ui/EditorialMedia";
 import ImageReveal from "@/features/ui/ImageReveal";
 import Parallax from "@/features/ui/Parallax";
 import TextReveal from "@/features/ui/TextReveal";
+import Line from "@/features/motion/Line";
 
 import { COVER_ASPECT } from "./cover";
 
@@ -47,7 +48,7 @@ export default function ProjectCard({ project, index, href }: Props) {
         </Parallax>
       </ImageReveal>
 
-      <div className="flex flex-col gap-[var(--space-1)] border-t border-[var(--line-hairline)] pt-[var(--space-2)]">
+      <Line edge="top" className="flex flex-col gap-[var(--space-1)] border-t pt-[var(--space-2)]">
         <TextReveal
           as="span"
           split="words"
@@ -82,7 +83,7 @@ export default function ProjectCard({ project, index, href }: Props) {
         >
           {project.tagline}
         </TextReveal>
-      </div>
+      </Line>
     </Link>
   );
 }

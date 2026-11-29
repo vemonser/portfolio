@@ -9,6 +9,7 @@ import PageFrame from "@/features/ui/PageFrame";
 import DirectionalTransition from "@/features/transition/DirectionalTransition";
 import Prose from "@/features/ui/Prose";
 import TextReveal from "@/features/ui/TextReveal";
+import Line from "@/features/motion/Line";
 import { chapterFrame, displayArticle } from "@/features/ui/styles";
 import PageTitle from "@/features/motion/PageTitle";
 import { pageMetadata } from "@/lib/seo";
@@ -98,7 +99,7 @@ export default async function BlogPostPage({ params }: Props) {
           <Content />
         </Prose>
 
-        <div className="mt-[var(--space-4)] border-t border-[var(--line-hairline)] pt-[var(--space-3)]">
+        <Line edge="top" className="mt-[var(--space-4)] border-t pt-[var(--space-3)]">
           <LinkLine
             href="/blog"
             className="inline-flex min-h-11 items-center"
@@ -106,7 +107,7 @@ export default async function BlogPostPage({ params }: Props) {
           >
             {copy.blogPost.back}
           </LinkLine>
-        </div>
+        </Line>
       </div>
     </PageFrame>
     </DirectionalTransition>

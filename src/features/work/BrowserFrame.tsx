@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
 
+import Line from "@/features/motion/Line";
+
 type Props = {
   /** Hostname shown in the address bar, e.g. "anomcreative.com". */
   address: string;
@@ -21,9 +23,12 @@ export default function BrowserFrame({
   className,
 }: Props) {
   return (
-    <div
-      className={`browser-frame overflow-hidden rounded-[1.1rem] border border-[var(--line-hairline)] bg-[var(--surface-raised)] shadow-[inset_0_1px_0_rgb(245_241_232_/_0.06)] ${
-        className ?? ""
+    <Line
+      as="div"
+      variant="box"
+      overflow
+      className={`browser-frame overflow-hidden rounded-[1.1rem] border bg-[var(--surface-raised)] shadow-[inset_0_1px_0_rgb(245_241_232_/_0.06)]${
+        className ? ` ${className}` : ""
       }`}
     >
       <div className="flex h-10 items-center gap-[var(--space-2)] border-b border-[var(--line-hairline)] bg-[linear-gradient(180deg,rgb(245_241_232_/_0.035),transparent)] px-[var(--space-3)]">
@@ -41,6 +46,6 @@ export default function BrowserFrame({
         <span aria-hidden="true" className="w-[3.4rem] shrink-0" />
       </div>
       <div className="relative overflow-hidden">{children}</div>
-    </div>
+    </Line>
   );
 }

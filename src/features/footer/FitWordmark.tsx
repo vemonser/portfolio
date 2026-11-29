@@ -2,6 +2,8 @@
 
 import { useEffect, useRef } from "react";
 
+import Line from "@/features/motion/Line";
+
 /**
  * The footer name as fit-text: the font-size is solved so the word's ink width
  * equals the content column exactly at every width. Measured rather than
@@ -50,11 +52,10 @@ export default function FitWordmark({ children }: { children: string }) {
   }, []);
 
   return (
-    <p
-      ref={ref}
-      className="footer-wordmark m-0 mt-[var(--space-6)] border-t border-[var(--line-hairline)] pt-[var(--space-3)]"
-    >
-      {children}
-    </p>
+    <Line as="div" edge="top" className="border-t mt-[var(--space-6)] pt-[var(--space-3)]">
+      <p ref={ref} className="footer-wordmark m-0">
+        {children}
+      </p>
+    </Line>
   );
 }

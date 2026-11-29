@@ -11,6 +11,7 @@ import {
   displayStatement,
 } from "@/features/ui/styles";
 import PageTitle from "@/features/motion/PageTitle";
+import Line from "@/features/motion/Line";
 import { pageMetadata } from "@/lib/seo";
 
 export const metadata = pageMetadata({
@@ -38,6 +39,7 @@ export default function ContactPage() {
 
         <TextReveal
           as="p"
+          delay={220}
           className={`${bodyMeasure} mt-[var(--space-3)] text-balance text-lede`}
         >
           {contact.lede}
@@ -47,7 +49,7 @@ export default function ContactPage() {
       <div className="grid-12 mt-[var(--space-5)] items-start">
         <div className="lg:col-span-4">
           <dl className="m-0 flex flex-col gap-[var(--space-4)]">
-            <div className="flex flex-col gap-[var(--space-1)] border-t border-[var(--line-hairline)] pt-[var(--space-2)]">
+            <Line edge="top" className="flex flex-col gap-[var(--space-1)] border-t pt-[var(--space-2)]">
               <dt className="ui-label">
                 <TextReveal as="span" split="words">{contact.emailLabel}</TextReveal>
               </dt>
@@ -60,9 +62,9 @@ export default function ContactPage() {
                   {contact.email}
                 </CopyLink>
               </dd>
-            </div>
+            </Line>
 
-            <div className="flex flex-col gap-[var(--space-1)] border-t border-[var(--line-hairline)] pt-[var(--space-2)]">
+            <Line edge="top" className="flex flex-col gap-[var(--space-1)] border-t pt-[var(--space-2)]">
               <dt className="ui-label">
                 <TextReveal as="span" split="words">{contact.phoneLabel}</TextReveal>
               </dt>
@@ -78,7 +80,7 @@ export default function ContactPage() {
                   {contact.phone}
                 </CopyLink>
               </dd>
-            </div>
+            </Line>
           </dl>
         </div>
 

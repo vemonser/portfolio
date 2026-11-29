@@ -1,6 +1,7 @@
 import { copy } from "@/content/copy";
 import ChapterLabel from "@/features/ui/ChapterLabel";
 import TextReveal from "@/features/ui/TextReveal";
+import Line from "@/features/motion/Line";
 
 /**
  * The first chapter after the Hero: one statement, one supporting argument and
@@ -15,9 +16,9 @@ export default function IntroSection() {
       data-section="intro"
       className="page-shell section-pad"
     >
-      <div className="border-t border-[var(--line-hairline)] pt-[var(--space-2)]">
+      <Line edge="top" className="border-t pt-[var(--space-2)]">
         <ChapterLabel index={0}>{copy.intro.label}</ChapterLabel>
-      </div>
+      </Line>
 
       <div className="grid-12 mt-[var(--space-5)] items-start">
         <div className="lg:col-span-8">

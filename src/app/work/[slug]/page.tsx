@@ -15,6 +15,7 @@ import { pageMetadata } from "@/lib/seo";
 import { siteUrl } from "@/lib/site";
 import JsonLd from "@/features/seo/JsonLd";
 import MediaBlock from "@/features/work/MediaBlock";
+import Line from "@/features/motion/Line";
 
 type Props = {
   params: Promise<{ slug: string }>;
@@ -85,7 +86,11 @@ export default async function ProjectPage({ params }: Props) {
 
           </div>
 
-          <dl className="mt-[var(--space-5)] grid grid-cols-2 gap-x-[var(--space-3)] gap-y-[var(--space-4)] border-y border-[var(--line-hairline)] py-[var(--space-3)] md:grid-cols-4">
+          <Line
+            as="dl"
+            edge="y"
+            className="mt-[var(--space-5)] grid grid-cols-2 gap-x-[var(--space-3)] gap-y-[var(--space-4)] border-y py-[var(--space-3)] md:grid-cols-4"
+          >
             <div className="flex flex-col gap-[var(--space-1)]">
               <dt className="ui-label">
                 <TextReveal as="span" split="words">{copy.project.role}</TextReveal>
@@ -133,7 +138,7 @@ export default async function ProjectPage({ params }: Props) {
                 )}
               </dd>
             </div>
-          </dl>
+          </Line>
 
         </header>
 
@@ -190,7 +195,7 @@ export default async function ProjectPage({ params }: Props) {
           audit found.
         */}
         {project.url ? (
-          <div className="mt-[var(--space-7)] border-t border-[var(--line-hairline)] pt-[var(--space-3)]">
+          <Line edge="top" className="mt-[var(--space-7)] border-t pt-[var(--space-3)]">
             <LinkLine
               href={project.url}
               external
@@ -203,7 +208,7 @@ export default async function ProjectPage({ params }: Props) {
                 ↗
               </span>
             </LinkLine>
-          </div>
+          </Line>
         ) : null}
       </article>
 

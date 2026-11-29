@@ -5,6 +5,7 @@ import type { NavLink } from "@/features/navigation/nav";
 import BackToTop from "@/features/ui/BackToTop";
 import FitWordmark from "./FitWordmark";
 import LocalTime from "./LocalTime";
+import Line from "@/features/motion/Line";
 
 type Props = {
   labels: {
@@ -34,7 +35,7 @@ export default function SiteFooter({
   wordmark,
 }: Props) {
   return (
-    <footer className="footer page-shell border-t border-[var(--line-hairline)] pb-[var(--space-4)] pt-[var(--space-5)]">
+    <Line as="footer" edge="top" className="footer page-shell border-t pb-[var(--space-4)] pt-[var(--space-5)]">
       <div className="grid gap-[var(--space-4)] md:grid-cols-3 md:items-start md:gap-[var(--space-6)]">
         <nav aria-label={labels.navigation} className="min-w-0">
           <p className="ui-label m-0">{labels.navigation}</p>
@@ -93,6 +94,6 @@ export default function SiteFooter({
       </div>
 
       <FitWordmark>{wordmark}</FitWordmark>
-    </footer>
+    </Line>
   );
 }

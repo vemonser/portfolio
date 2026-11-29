@@ -6,6 +6,7 @@ import LinkLine from "@/features/ui/LinkLine";
 import ProjectIndex from "@/features/ui/ProjectIndex";
 import TextReveal from "@/features/ui/TextReveal";
 import { displayTitle } from "@/features/ui/styles";
+import Line from "@/features/motion/Line";
 
 /**
  * The work chapter of Home: a display heading over an asymmetric sequence,
@@ -21,7 +22,7 @@ export default function SelectedWork() {
       data-section="selected-work"
       className="page-shell section-pad"
     >
-      <div className="border-t border-[var(--line-hairline)] pt-[var(--space-2)]">
+      <Line edge="top" className="border-t pt-[var(--space-2)]">
         <ChapterLabel index={1}>{copy.nav.work}</ChapterLabel>
 
         <div className="mt-[var(--space-4)]">
@@ -29,13 +30,13 @@ export default function SelectedWork() {
             {copy.workSection.label}
           </TextReveal>
         </div>
-      </div>
+      </Line>
 
       <div className="mt-[var(--space-7)]">
         <ProjectIndex projects={projects} variant="home" />
       </div>
 
-      <div className="mt-[var(--space-7)] flex justify-end border-t border-[var(--line-hairline)] pt-[var(--space-4)]">
+      <Line edge="top" className="mt-[var(--space-7)] flex justify-end border-t pt-[var(--space-4)]">
         <LinkLine
           href="/work"
           className="inline-flex min-h-11 items-center gap-2 text-lede"
@@ -43,7 +44,7 @@ export default function SelectedWork() {
           <TextReveal as="span">{copy.workSection.more}</TextReveal>
           <span aria-hidden="true">↗</span>
         </LinkLine>
-      </div>
+      </Line>
     </section>
   );
 }

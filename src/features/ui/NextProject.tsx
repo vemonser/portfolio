@@ -1,8 +1,12 @@
+"use client";
+
 import Link from "next/link";
+import { useLayoutEffect, useRef } from "react";
 
 import type { Project } from "@/content/projects/types";
 
 import TextReveal from "./TextReveal";
+import { useLineReveal } from "@/features/motion/use-line-reveal";
 
 type Props = {
   project: Project;
@@ -13,14 +17,34 @@ type Props = {
  * The case study's closing chapter: the next project, at full width, as one
  * link. The arrow points forward, along the reading direction, while the
  * project identity stays fixed.
+ *
+ * The top border is an animated line drawn on `::before` (the `::after`
+ * pseudo is taken by the underline). The link is the host itself — it is not
+ * wrapped — so `next/link` keeps its navigation behaviour.
  */
 export default function NextProject({ project, label }: Props) {
+  const linkRef = useRef<HTMLAnchorElement>(null);
+
+  // Draw the top border line on the shared reveal clock. --line-p starts at 0
+  // (line hidden) and is tweened to 1 on enter; reduced motion leaves it at 1.
+  useLineReveal(linkRef);
+  useLayoutEffect(() => {
+    const host = linkRef.current;
+    if (!host) return;
+    if (getComputedStyle(host).position === "static") {
+      host.style.position = "relative";
+    }
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    host.style.setProperty("--line-p", reduced ? "1" : "0");
+  }, []);
+
   return (
     <Link
+      ref={linkRef}
       href={`/work/${project.slug}`}
       data-next-project
       data-cursor="hide"
-      className="next-project group block border-t border-[var(--line-hairline)] pb-[var(--space-5)] pt-[var(--space-4)] no-underline"
+      className="next-project group block line-host line-line edge-top line-pseudo-before border-t pb-[var(--space-5)] pt-[var(--space-4)] no-underline"
       transitionTypes={["nav-forward"]}
     >
       <span className="ui-label">
@@ -40,7 +64,7 @@ export default function NextProject({ project, label }: Props) {
 
         <span
           aria-hidden="true"
-          className="grid h-14 w-14 shrink-0 place-items-center rounded-full border border-bone/20 transition-[transform,background-color,border-color] duration-[var(--dur-base)] ease-[var(--ease-editorial)] group-hover:border-lime group-hover:bg-lime group-hover:text-ink"
+          className="grid h-14 w-14 shrink-0 place-items-center rounded-full border line-hover-lime transition-[transform,background-color] duration-[var(--dur-base)] ease-[var(--ease-editorial)] group-hover:bg-lime group-hover:text-ink"
         >
           <svg
             viewBox="0 0 24 24"

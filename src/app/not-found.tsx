@@ -6,6 +6,7 @@ import DirectionalTransition from "@/features/transition/DirectionalTransition";
 import TextReveal from "@/features/ui/TextReveal";
 import { chapterFrame, displayTitle } from "@/features/ui/styles";
 import PageTitle from "@/features/motion/PageTitle";
+import Line from "@/features/motion/Line";
 
 export const metadata = {
   title: { absolute: "Page not found — Abdelrhman" },
@@ -44,7 +45,11 @@ export default function NotFound() {
         here.
       </TextReveal>
 
-      <ul className="m-0 mt-[var(--space-6)] flex list-none flex-wrap justify-center gap-x-[var(--space-4)] gap-y-[var(--space-2)] border-t border-[var(--line-hairline)] p-0 pt-[var(--space-3)]">
+      <Line
+        as="ul"
+        edge="top"
+        className="m-0 mt-[var(--space-6)] flex list-none flex-wrap justify-center gap-x-[var(--space-4)] gap-y-[var(--space-2)] border-t p-0 pt-[var(--space-3)]"
+      >
         {exits.map((exit) => (
           <li key={exit.href}>
             <Link
@@ -56,7 +61,7 @@ export default function NotFound() {
             </Link>
           </li>
         ))}
-      </ul>
+      </Line>
     </PageFrame>
     </DirectionalTransition>
   );

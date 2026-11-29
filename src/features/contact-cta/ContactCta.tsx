@@ -4,6 +4,7 @@ import CopyLink from "@/features/ui/CopyLink";
 import TextReveal from "@/features/ui/TextReveal";
 import RoundButton from "@/features/ui/RoundButton";
 import { displayCta } from "@/features/ui/styles";
+import Line from "@/features/motion/Line";
 
 /**
  * The closing chapter, present on every route except Contact. It is composed
@@ -14,10 +15,12 @@ export default function ContactCta() {
   const { cta } = copy;
 
   return (
-    <section
+    <Line
+      as="section"
+      edge="top"
       aria-labelledby="cta-title"
       data-section="contact-cta"
-      className="page-shell section-pad border-t border-[var(--line-hairline)]"
+      className="page-shell section-pad border-t"
     >
       <div>
         <ChapterLabel>{cta.label}</ChapterLabel>
@@ -34,7 +37,11 @@ export default function ContactCta() {
       <div className="mt-[var(--space-5)] grid items-start gap-[var(--space-4)] md:grid-cols-[minmax(0,1fr)_auto] md:gap-[var(--space-6)]">
         <div>
           <dl className="m-0 flex flex-col gap-[var(--space-3)]">
-            <div className="flex flex-col gap-[var(--space-1)] border-t border-[var(--line-hairline)] pt-[var(--space-2)]">
+            <Line
+              edge="top"
+              index={0}
+              className="flex flex-col gap-[var(--space-1)] border-t pt-[var(--space-2)]"
+            >
               <dt className="ui-label">
                 <TextReveal as="span" split="words">
                   {cta.emailLabel}
@@ -49,9 +56,13 @@ export default function ContactCta() {
                   {cta.email}
                 </CopyLink>
               </dd>
-            </div>
+            </Line>
 
-            <div className="flex flex-col gap-[var(--space-1)] border-t border-[var(--line-hairline)] pt-[var(--space-2)]">
+            <Line
+              edge="top"
+              index={1}
+              className="flex flex-col gap-[var(--space-1)] border-t pt-[var(--space-2)]"
+            >
               <dt className="ui-label">
                 <TextReveal as="span" split="words">
                   {cta.phoneLabel}
@@ -66,7 +77,7 @@ export default function ContactCta() {
                   {cta.phone}
                 </CopyLink>
               </dd>
-            </div>
+            </Line>
           </dl>
         </div>
 
@@ -74,6 +85,6 @@ export default function ContactCta() {
           <RoundButton href="/contact" label={cta.button} />
         </div>
       </div>
-    </section>
+    </Line>
   );
 }
