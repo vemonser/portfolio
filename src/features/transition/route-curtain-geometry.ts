@@ -1,10 +1,13 @@
 import { copy } from "../../content/copy";
 import { getPosts } from "../../content/blog/posts";
 import { getProjects } from "../../content/projects";
+import { REVEAL_MS } from "../motion/reveal-progress";
 
-/* Timing constants for the route curtain. Moved verbatim from RouteCurtain. */
+/* Timing constants for the route curtain. */
 export const COVER_S = 1.0;
-export const REVEAL_S = 1.1;
+// Derived from the shared reveal clock so the curtain edge and the content
+// clock always run for exactly the same time. Change REVEAL_MS, not this.
+export const REVEAL_S = REVEAL_MS / 1000;
 export const LABEL_IN_S = 0.4;
 export const LABEL_OUT_S = 0.4;
 export const PUSH_AT = 0.5;

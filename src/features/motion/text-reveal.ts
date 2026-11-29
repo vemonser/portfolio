@@ -3,23 +3,14 @@
 import gsap from "gsap";
 import { SplitText } from "gsap/SplitText";
 
-import { whenRevealGateOpen } from "./reveal-gate";
+import { bindToRevealClock } from "./bind-to-reveal-clock";
 
 gsap.registerPlugin(SplitText);
 
 export type TextSplit = "lines" | "words";
 
-type Options = {
-  /** Lines suit prose; words suit display type. */
-  split?: TextSplit;
-  /** Stagger between units, in milliseconds. */
-  stagger?: number;
-};
-
-// The same rise as the loading screen's letter entrance and the route
-// curtain's label: one duration, one curve, so every masked arrival reads as
-// the same gesture.
-const DURATION = 1.1;
+// The same curve as the loading screen's letter entrance and the route
+// curtain's label, so every masked arrival reads as the same gesture.
 const EASE = "expo.out";
 
 function prefersReducedMotion(): boolean {
@@ -30,22 +21,24 @@ function prefersReducedMotion(): boolean {
  * Splits one element into masked lines or words and reveals them from below
  * once it reaches the viewport.
  *
- * The mask is the block that clips (`overflow: clip`); the text inside is a
- * block for lines and an inline-block for words. It is parked one line below
- * the mask with `translateY(110%)` and rises to 0. No opacity is involved: the
- * mask keeps its height, so the empty line is the "before" state and a slow
- * font or hydration can never leave a blank hole.
+ * The shared reveal clock is linear and in real time (`progress * REVEAL_MS`
+ * milliseconds). While the clock runs, the element's timeline is positioned on
+ * it with `time()`, so the rise moves with the retracting curtain edge. The
+ * element's own ease is applied once, by its tween. When the clock finishes
+ * before the timeline does, the timeline simply continues in real time, so a
+ * long delay or a long stagger never freezes half way.
  *
- * Returns a cleanup function. `autoSplit` re-splits on font load and resize;
- * the observer and tween are rebuilt around the new nodes each time.
+ * Elements below the fold keep the IntersectionObserver and play in real time
+ * when they arrive.
  */
 export function setupTextReveal(
   element: HTMLElement,
-  { split = "lines", stagger }: Options = {},
+  { split = "lines", stagger, delay = 140, duration = 1200 }: Options = {},
 ): () => void {
+  element.dataset.revealDelay = String(delay);
+  element.dataset.revealDuration = String(duration);
+
   if (!element.textContent?.trim()) {
-    // Nothing to split, but the block must not stay hidden behind the CSS
-    // "prepared" gate.
     element.dataset.textReveal = "";
     element.dataset.prepared = "true";
     element.dataset.revealed = "true";
@@ -67,55 +60,21 @@ export function setupTextReveal(
     };
   }
 
-  // The block stays invisible until the split exists. The attribute, not the
-  // class, is what CSS keys on, so prose blocks get the same treatment without
-  // having to carry the component's class name.
   element.dataset.textReveal = "";
 
-  const step = (stagger ?? (split === "words" ? 30 : 70)) / 1000;
-  // SplitText only sets a display when the wrapper tag is not a span, so the
-  // spans this component uses are given theirs explicitly. Without it the
-  // words are inline: transforms do not apply and `overflow: clip` does not
-  // clip, so the reveal silently does nothing.
+  // Each unit's own rise, and the gap between units, in seconds.
+  const perUnit = duration / 1000;
+  const step = (stagger ?? (split === "words" ? 30 : 90)) / 1000;
   const unitDisplay = split === "words" ? "inline-block" : "block";
   const applyDisplay = (nodes: ArrayLike<HTMLElement>) => {
     for (const node of Array.from(nodes)) node.style.display = unitDisplay;
   };
-  let revealed = false;
-  let observer: IntersectionObserver | null = null;
-  let tween: gsap.core.Tween | null = null;
+
   let splitter: SplitText | null = null;
+  let cleanup: (() => void) | null = null;
 
-  const play = (targets: HTMLElement[]) => {
-    if (revealed || targets.length === 0) return;
-    revealed = true;
-
-    whenRevealGateOpen().then(() => {
-      if (!element.isConnected) return;
-      // The units are still parked below the mask; the mask has kept the
-      // height, so the reader sees the empty line the loader left behind and
-      // then the rise. `data-prepared` is a marker for tests, not a visibility
-      // switch.
-      element.dataset.prepared = "true";
-      tween = gsap.to(targets, {
-        yPercent: 0,
-        duration: DURATION,
-        ease: EASE,
-        stagger: step,
-        overwrite: "auto",
-        onComplete: () => {
-          element.dataset.revealed = "true";
-        },
-      });
-    });
-  };
-
-  const prepare = (targets: HTMLElement[]) => {
+  const start = (targets: HTMLElement[]) => {
     applyDisplay(targets);
-    observer?.disconnect();
-    observer = null;
-    tween?.kill();
-    tween = null;
 
     if (targets.length === 0) {
       element.dataset.prepared = "true";
@@ -123,28 +82,33 @@ export function setupTextReveal(
       return;
     }
 
-    if (revealed) {
-      gsap.set(targets, { yPercent: 0 });
-      return;
-    }
-
+    // Start state: every unit one line below the mask.
     gsap.set(targets, { yPercent: 110 });
 
-    if (!("IntersectionObserver" in window)) {
-      play(targets);
-      return;
-    }
-
-    observer = new IntersectionObserver(
-      (entries) => {
-        if (!entries.some((entry) => entry.isIntersecting)) return;
-        observer?.disconnect();
-        observer = null;
-        play(targets);
+    const tl = gsap.timeline({
+      paused: true,
+      onComplete: () => {
+        element.dataset.revealed = "true";
       },
-      { threshold: 0.12, rootMargin: "0px 0px -8% 0px" },
-    );
-    observer.observe(element);
+    });
+    tl.to(targets, {
+      yPercent: 0,
+      duration: perUnit,
+      ease: EASE,
+      stagger: step,
+      overwrite: "auto",
+    });
+
+    cleanup = bindToRevealClock(tl, {
+      element,
+      delay,
+      onStart: () => {
+        element.dataset.prepared = "true";
+      },
+      onComplete: () => {
+        element.dataset.revealed = "true";
+      },
+    });
   };
 
   try {
@@ -152,17 +116,13 @@ export function setupTextReveal(
       type: split,
       mask: split,
       tag: "span",
-      // The split nodes are still real text, so the element keeps its own
-      // accessible name. "auto" would mirror the whole string into an
-      // aria-label on the wrapper, which makes a plain label ("Email") look
-      // like a second form control to assistive tech and to label queries.
       aria: "none",
       linesClass: "tr-line",
       wordsClass: "tr-word",
       autoSplit: true,
       onSplit(self) {
         applyDisplay(self.masks as unknown as HTMLElement[]);
-        prepare((split === "words" ? self.words : self.lines) as HTMLElement[]);
+        start((split === "words" ? self.words : self.lines) as HTMLElement[]);
       },
     });
   } catch {
@@ -171,16 +131,24 @@ export function setupTextReveal(
   }
 
   return () => {
-    observer?.disconnect();
-    observer = null;
-    tween?.kill();
-    tween = null;
-    // SplitText reverts the previous split itself before every re-split, so
-    // this reverts the current one and leaves no mask nodes behind.
+    cleanup?.();
     splitter?.revert();
     splitter = null;
     delete element.dataset.textReveal;
     delete element.dataset.prepared;
     delete element.dataset.revealed;
+    delete element.dataset.revealDelay;
+    delete element.dataset.revealDuration;
   };
 }
+
+type Options = {
+  /** Lines suit prose; words suit display type. */
+  split?: TextSplit;
+  /** Stagger between units, in milliseconds. */
+  stagger?: number;
+  /** Wait after the reveal clock starts, in milliseconds. */
+  delay?: number;
+  /** How long EACH line/word takes to rise, in milliseconds. */
+  duration?: number;
+};

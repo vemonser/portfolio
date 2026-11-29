@@ -6,6 +6,10 @@ import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
 
 import {
+  resetRevealProgress,
+  setRevealProgress,
+} from "../motion/reveal-progress";
+import {
   BULGE_RATIO,
   COVER_S,
   LABEL_IN_S,
@@ -75,6 +79,8 @@ export function useRouteCurtain() {
           // Already hidden.
         }
         root.dataset.active = "false";
+        root.dataset.exiting = "false";
+        setRevealProgress(1);
       };
 
       const renderCover = (eLead: number, eTrail: number) => {
@@ -105,7 +111,14 @@ export function useRouteCurtain() {
       /* Label out, then the reveal. Used by both the cover exit and popstate. */
       const playExit = safe(() => {
         if (phaseRef.current !== "exit" && phaseRef.current !== "cover") return;
+        // The exit is starting, so the safety net has done its job. Left
+        // armed it would fire in the middle of this exit and start a second
+        // one on top of it.
+        window.clearTimeout(safetyTimerRef.current);
         phaseRef.current = "exit";
+        // The content starts with the retracting edge, not after it.
+        root.dataset.exiting = "true";
+        setRevealProgress(0);
         const reveal = { t: 0 };
         const tl = gsap.timeline({
           onComplete: () => {
@@ -123,11 +136,16 @@ export function useRouteCurtain() {
             t: 1,
             duration: REVEAL_S,
             ease: "none",
-            onUpdate: () =>
+            onUpdate: () => {
+              // The curtain edge keeps its expo shape...
               renderReveal(
                 easeOutExpo(reveal.t),
                 easeOutExpo(trailProgress(reveal.t)),
-              ),
+              );
+              // ...but the content clock stays linear: every element applies
+              // its own ease, once.
+              setRevealProgress(reveal.t);
+            },
           },
           LABEL_OUT_S,
         );
@@ -179,9 +197,19 @@ export function useRouteCurtain() {
           );
         }
         // Push partway through the cover; the exit runs on the covered screen.
-        tl.call(push, [], COVER_S * PUSH_AT);
+        // The reveal clock is parked at 0 first: it is still at 1 from the
+        // last transition, and the new page would otherwise mount thinking
+        // the reveal is over and animate in secret under the curtain.
+        tl.call(
+          () => {
+            resetRevealProgress();
+            push();
+          },
+          [],
+          COVER_S * PUSH_AT,
+        );
 
-        // Safety: never stay covered forever.
+        // Safety: never stay covered forever. Cleared by playExit.
         window.clearTimeout(safetyTimerRef.current);
         safetyTimerRef.current = window.setTimeout(
           () => playExit(),
@@ -233,6 +261,8 @@ export function useRouteCurtain() {
         }
         const rect = `M0 0 H${w} V${h} L0 ${h} Z`;
         setPaths(rect, rect);
+        // Back/forward: the new page is about to mount, so park the clock.
+        resetRevealProgress();
         show();
         phaseRef.current = "exit";
         playExit();

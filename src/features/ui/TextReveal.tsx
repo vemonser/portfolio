@@ -12,6 +12,8 @@ type Props = {
   split?: TextSplit;
   /** Stagger between units, in milliseconds. */
   stagger?: number;
+  /** Offset inside the shared 1200ms reveal clock. */
+  delay?: number;
   /** Optional native title, used by clamped captions. */
   title?: string;
   /** Opt-in magnetic emphasis state for selected paragraphs. */
@@ -26,8 +28,8 @@ const WORD_TAGS = new Set(["h1", "h2", "h3"]);
  *
  * The split happens in a layout effect, before the browser paints, so the
  * empty mask is the first thing the reader sees rather than an unsplit block.
- * The gate in `reveal-gate` keeps the rise parked under the loader and the
- * route curtain, and adds the empty beat before it.
+ * The shared reveal clock keeps the rise parked under the loader and moves it
+ * with the route curtain's retracting edge.
  */
 export default function TextReveal({
   children,
@@ -35,6 +37,7 @@ export default function TextReveal({
   id,
   split,
   stagger,
+  delay = 140,
   title,
   cursor,
   as: Tag = "p",
@@ -53,8 +56,8 @@ export default function TextReveal({
     if (!node) return;
 
     const kind = split ?? (WORD_TAGS.has(Tag) ? "words" : "lines");
-    return setupTextReveal(node, { split: kind, stagger });
-  }, [contentKey, split, stagger, Tag]);
+    return setupTextReveal(node, { split: kind, stagger, delay });
+  }, [contentKey, split, stagger, delay, Tag]);
 
   return (
     <Tag
@@ -62,6 +65,7 @@ export default function TextReveal({
       id={id}
       title={title}
       data-cursor={cursor}
+      data-reveal-delay={delay}
       className={className ? `text-reveal ${className}` : "text-reveal"}
     >
       {children}
