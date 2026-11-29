@@ -96,8 +96,8 @@ export function useRouteCurtain() {
         const h = window.innerHeight;
         const bulge = Math.sin(Math.PI * eLead) * h * BULGE_RATIO;
         setPaths(
-          revealPath(w, h, h * eLead, bulge),
-          revealPath(w, h, h * eTrail, bulge),
+          revealPath(w, h, h * (1 - eLead), bulge),
+          revealPath(w, h, h * (1 - eTrail), bulge),
         );
       };
 

@@ -79,9 +79,9 @@ describe("coverPath", () => {
 });
 
 describe("revealPath", () => {
-  it("builds the bottom-anchored retracting sheet path", () => {
+  it("builds the retracting sheet path", () => {
     expect(revealPath(100, 200, 50, 10)).toBe(
-      "M0 200 L0 50 Q27 40 100 50 L100 200 Z",
+      "M0 0 L100 0 L100 50 Q27 60 0 50 Z",
     );
   });
 });
