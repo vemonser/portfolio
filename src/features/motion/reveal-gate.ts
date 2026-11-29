@@ -1,13 +1,13 @@
 /**
- * One gate for the initial page load.
+ * One gate for the content entrance.
  *
- * The page loader covers the first paint, so the content clock is held until
- * it is gone. The route curtain does not use this hold: it sets
- * `data-exiting` and drives `reveal-progress` itself, so the content moves
- * with the retracting surface. `settleOpen` starts the one clock for a direct
- * load; every component subscribes to that clock.
+ * The page loader and the route curtain both cover the page. The gate stays
+ * closed until the covering surface is fully gone — on a direct load that is
+ * the loader; on a navigation that is the curtain after its exit. `settleOpen`
+ * then starts the one content clock, and every component subscribes to it.
+ * Nothing animates underneath a transition.
  */
-import { animateRevealToEnd } from "./reveal-progress";
+import { startRevealClock } from "./reveal-progress";
 
 const HOLD_MS = 0;
 /** Loader and curtain both have their own safety nets; this is the last one. */
@@ -27,11 +27,9 @@ function pageLoading(): boolean {
 
 function curtainActive(): boolean {
   const curtain = document.querySelector<HTMLElement>(CURTAIN_SELECTOR);
-  // The exit has begun: the content is allowed to move with the retracting
-  // surface even though the curtain is still painted.
-  return (
-    curtain?.dataset.active === "true" && curtain.dataset.exiting !== "true"
-  );
+  // The gate stays closed for the whole exit: the content is parked while
+  // the curtain is painted and only starts when it is fully gone.
+  return curtain?.dataset.active === "true";
 }
 
 function blocked(): boolean {
@@ -48,7 +46,7 @@ function settleOpen() {
     waitTimer = 0;
   }
   open = true;
-  animateRevealToEnd();
+  startRevealClock();
   const resolve = resolveOpen;
   resolveOpen = null;
   openPromise = null;

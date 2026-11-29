@@ -3,18 +3,17 @@
 import gsap from "gsap";
 
 /**
- * One clock for every entrance on the site.
+ * One clock for the page content's entrance.
  *
- * The route curtain owns the clock during a navigation: it calls
- * `setRevealProgress` on every frame of its reveal. On a direct page load the
- * reveal gate calls `animateRevealToEnd` once the loader is gone. Components
- * subscribe and map the 0..1 progress to their own local window, so the content
- * rises with the curtain edge instead of waiting under it.
+ * It starts only after the thing that was covering the page is gone: the
+ * page loader on a direct load, or the route curtain after its reveal. During
+ * a route transition the incoming page mounts parked at 0 and stays parked
+ * while the curtain is still painted; the gate starts this clock when the
+ * curtain detaches. The content never animates underneath the transition.
  */
 export const REVEAL_MS = 1200;
 
 let progress = 0;
-let driven = false;
 let tween: gsap.core.Tween | null = null;
 const listeners = new Set<(progress: number) => void>();
 
@@ -28,13 +27,7 @@ export function getRevealProgress(): number {
   return progress;
 }
 
-/** True once the curtain (or the initial loader) has taken the clock. */
-export function isRevealDriven(): boolean {
-  return driven;
-}
-
 export function setRevealProgress(value: number) {
-  driven = true;
   const next = clamp01(value);
   if (next === progress) return;
   progress = next;
@@ -44,15 +37,23 @@ export function setRevealProgress(value: number) {
   for (const listener of listeners) listener(progress);
 }
 
-/** Direct load: the loader opens the gate, then the content gets one clock. */
-export function animateRevealToEnd() {
-  if (driven || progress >= 1) return;
-  driven = true;
+/**
+ * Reset to 0 and run 0..1 once. Called by the gate exactly when the loader or
+ * the route curtain is gone. Any previous pass is killed first so a fast
+ * navigation cannot leave a half-finished clock behind.
+ */
+export function startRevealClock() {
   tween?.kill();
-  const state = { p: progress };
+  progress = 0;
+  if (typeof document !== "undefined") {
+    document.documentElement.dataset.revealProgress = "0";
+  }
+  for (const listener of listeners) listener(0);
+
+  const state = { p: 0 };
   tween = gsap.to(state, {
     p: 1,
-    duration: Math.max(0.001, (REVEAL_MS / 1000) * (1 - progress)),
+    duration: REVEAL_MS / 1000,
     ease: "expo.out",
     onUpdate: () => setRevealProgress(state.p),
   });
