@@ -31,18 +31,15 @@ test.describe("reveal choreography", () => {
       return {
         p: Number(document.documentElement.dataset.revealProgress ?? 0),
         indexOpacity: number ? Number(getComputedStyle(number).opacity) : 0,
-        curtain: document
-          .querySelector(".route-curtain")
-          ?.getAttribute("data-active"),
       };
     });
 
     expect(parked.p).toBe(0);
     expect(parked.indexOpacity).toBe(0);
 
-    // 2.0s later the curtain has detached (cover 1.0 + label-out 0.4 +
-    // reveal 1.1). Only then does the gate start the content clock.
-    await page.clock.runFor(2000);
+    // 0.6s later the exit is 0.3s in: the number is visible and the title has
+    // started to rise.
+    await page.clock.runFor(600);
     const after = await page.evaluate(() => {
       const number = document.querySelector<HTMLElement>(
         ".chapter-open .chapter-label__index",
@@ -50,13 +47,9 @@ test.describe("reveal choreography", () => {
       return {
         p: Number(document.documentElement.dataset.revealProgress ?? 0),
         indexOpacity: number ? Number(getComputedStyle(number).opacity) : 0,
-        curtain: document
-          .querySelector(".route-curtain")
-          ?.getAttribute("data-active"),
       };
     });
 
-    expect(after.curtain).toBe("false");
     expect(after.p).toBeGreaterThan(0);
     expect(after.indexOpacity).toBeGreaterThan(0);
   });

@@ -77,9 +77,7 @@ export function useRouteCurtain() {
         }
         root.dataset.active = "false";
         root.dataset.exiting = "false";
-        // Keep the content parked; the reveal gate starts the clock as soon as
-        // it observes this detached curtain.
-        setRevealProgress(0);
+        setRevealProgress(1);
       };
 
       const renderCover = (eLead: number, eTrail: number) => {
@@ -136,6 +134,7 @@ export function useRouteCurtain() {
                 easeOutExpo(reveal.t),
                 easeOutExpo(trailProgress(reveal.t)),
               );
+              setRevealProgress(easeOutExpo(reveal.t));
             },
           },
           LABEL_OUT_S,
