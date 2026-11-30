@@ -13,7 +13,11 @@ rawTest.describe("reveal gate", () => {
     page,
   }) => {
     await page.addInitScript(() => {
-      type Mark = { type: "loader" | "prepared" | "revealed"; at: number; value?: string };
+      type Mark = {
+        type: "loader" | "prepared" | "revealed";
+        at: number;
+        value?: string;
+      };
       const log: Mark[] = [];
       (window as unknown as { __revealLog: Mark[] }).__revealLog = log;
 
@@ -46,13 +50,44 @@ rawTest.describe("reveal gate", () => {
       new MutationObserver(read).observe(document, {
         attributes: true,
         subtree: true,
-        attributeFilter: [
-          "data-page-loader",
-          "data-prepared",
-          "data-revealed",
-        ],
+        attributeFilter: ["data-page-loader", "data-prepared", "data-revealed"],
       });
       read();
+
+      // Sample the first word's translateY every frame. The block is split and
+      // parked (yPercent 110) at mount, under the loader, and only starts
+      // moving once the shared reveal clock leaves 0 after the loader is gone.
+      const samples: Array<{ t: number; loader: string | null; ty: number }> =
+        [];
+      const firstMoveHolder: { at: number | null } = { at: null };
+      let parkedTy: number | null = null;
+      const sample = () => {
+        const word = document.querySelector<HTMLElement>(".tr-word");
+        if (!word) {
+          requestAnimationFrame(sample);
+          return;
+        }
+        const m = new DOMMatrix(getComputedStyle(word).transform);
+        const ty = m.m42;
+        if (parkedTy === null) parkedTy = ty;
+        const loader = document.documentElement?.dataset.pageLoader;
+        if (firstMoveHolder.at === null && Math.abs(ty - parkedTy) > 1) {
+          firstMoveHolder.at = performance.now();
+        }
+        samples.push({ t: performance.now(), loader: loader ?? null, ty });
+        if (firstMoveHolder.at === null) requestAnimationFrame(sample);
+      };
+      requestAnimationFrame(sample);
+
+      (window as unknown as {
+        __revealLog: Mark[];
+        __revealSamples: typeof samples;
+        __firstMoveAt: { at: number | null };
+      }).__revealLog = log;
+      (window as unknown as { __revealSamples: typeof samples }).__revealSamples =
+        samples;
+      (window as unknown as { __firstMoveAt: { at: number | null } }).__firstMoveAt =
+        firstMoveHolder;
     });
 
     await page.goto("/work");
@@ -65,9 +100,9 @@ rawTest.describe("reveal gate", () => {
     const word = title.locator(".tr-word").first();
     const mask = title.locator(".tr-word-mask").first();
     await expect(word).toHaveCount(1);
-    expect(await mask.evaluate((el) => getComputedStyle(el).display)).toBe(
-      "inline-block",
-    );
+    expect(
+      await mask.evaluate((el) => getComputedStyle(el).display),
+    ).toBe("inline-block");
     expect(
       await word.evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).m42),
     ).toBeGreaterThan(40);
@@ -79,32 +114,45 @@ rawTest.describe("reveal gate", () => {
       timeout: 20_000,
     });
 
-    const log = await page.evaluate(
-      () =>
-        (window as unknown as { __revealLog: Array<{ type: string; at: number; value?: string }> })
-          .__revealLog,
-    );
+    const data = await page.evaluate(() => ({
+      log: (window as unknown as {
+        __revealLog: Array<{ type: string; at: number; value?: string }>;
+      }).__revealLog,
+      samples: (window as unknown as {
+        __revealSamples: Array<{ t: number; loader: string | null; ty: number }>;
+      }).__revealSamples,
+      firstMoveAt: (window as unknown as { __firstMoveAt: { at: number | null } })
+        .__firstMoveAt.at,
+    }));
 
-    const loaderDone = log.findLast(
+    const loaderDone = data.log.findLast(
       (entry) => entry.type === "loader" && entry.value === "done",
     );
-    const prepared = log.findLast((entry) => entry.type === "prepared");
-    const revealed = log.findLast((entry) => entry.type === "revealed");
+    const prepared = data.log.findLast((entry) => entry.type === "prepared");
+    const revealed = data.log.findLast((entry) => entry.type === "revealed");
 
     expect(loaderDone, "the loader must finish").toBeTruthy();
     expect(prepared, "the block must be prepared").toBeTruthy();
     expect(revealed, "the block must reveal").toBeTruthy();
+    const firstMove = data.firstMoveAt!;
+    expect(firstMove, "the first unit must leave its parked value").toBeTruthy();
 
-    // The split is prepared only after the loader is gone, and the rise starts
-    // from that prepared state rather than from the loader's last frame.
-    expect(prepared!.at).toBeGreaterThanOrEqual(loaderDone!.at);
-    expect(revealed!.at - prepared!.at).toBeGreaterThan(600);
+    // The block stays parked while the loader is up: every sample taken while
+    // html[data-page-loader] === "run" sits at the parked translateY, so no
+    // unsplit / risen block ever paints over the plate while the loader runs.
+    const parkedTy = data.samples[0]?.ty ?? 0;
+    expect(
+      data.samples.every(
+        (s) => s.loader !== "run" || Math.abs(s.ty - parkedTy) < 1,
+      ),
+    ).toBe(true);
 
-    // While the loader was up, the title was invisible: no unsplit block ever
-    // painted over the plate.
-    expect(log.some((entry) => entry.type === "prepared" && entry.at < loaderDone!.at)).toBe(
-      false,
-    );
+    // The first unit starts moving only once the shared clock leaves 0 after
+    // the loader is gone.
+    expect(firstMove).toBeGreaterThanOrEqual(loaderDone!.at);
+
+    // The rise completes well after it starts.
+    expect(revealed!.at - firstMove).toBeGreaterThan(600);
   });
 
   rawTest("the gate reopens for a route change", async ({ page }) => {
