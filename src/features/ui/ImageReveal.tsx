@@ -90,9 +90,12 @@ export default function ImageReveal({
       overlay.style.willChange = "transform";
       media.style.willChange = "transform";
 
+      // GSAP duration is in seconds; convert ms -> s.
+      const dur = duration / 1000;
+
       gsap.to(overlay, {
         scaleY: 0,
-        duration,
+        duration: dur,
         ease: REVEAL_EASE,
         transformOrigin: "bottom center",
         onComplete: () => {
@@ -103,7 +106,7 @@ export default function ImageReveal({
       });
       gsap.to(media, {
         scale: 1,
-        duration,
+        duration: dur,
         ease: REVEAL_EASE,
         onComplete: () => {
           media.style.willChange = "";
@@ -161,7 +164,7 @@ export default function ImageReveal({
         <div
           data-overlay
           aria-hidden="true"
-          className="image-reveal__overlay pointer-events-none absolute"
+          className="image-reveal__overlay pointer-events-none absolute inset-0"
           style={{ inset: `calc(var(--line-w, 1px) * -1)` }}
         />
       </div>
