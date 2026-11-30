@@ -57,10 +57,21 @@ type BindOptions = {
   cascade?: boolean;
 };
 
-// A burst is a run of engage() calls less than BATCH_WINDOW_MS apart. Each
-// element in it waits BATCH_STEP_MS longer than the previous one, up to
-// BATCH_MAX steps, so a screenful of blocks reads as a cascade.
-const BATCH_WINDOW_MS = 40;
+/*
+ * Cascade. Two cases, neither depends on how the browser happens to space the
+ * engage() calls in time (that was measured: they are NOT close together).
+ *
+ * 1. The clock is still parked at 0 (under the loader or the route curtain):
+ *    every element of the first viewport is waiting for the same moment, so
+ *    each one is offset by its vertical position. Top of the viewport starts
+ *    first, the bottom CASCADE_SPAN_MS later. Order-independent and stable.
+ * 2. The clock is already running or finished (blocks scrolled into view): an
+ *    element that engages alone starts at once; several that engage in the same
+ *    burst (less than BATCH_WINDOW_MS apart) wait BATCH_STEP_MS longer each,
+ *    up to BATCH_MAX steps.
+ */
+const CASCADE_SPAN_MS = 420;
+const BATCH_WINDOW_MS = 100;
 const BATCH_STEP_MS = 70;
 const BATCH_MAX = 6;
 let lastEngageAt = -Infinity;
@@ -71,6 +82,15 @@ function nextBatchOffsetMs(): number {
   batchIndex = now - lastEngageAt <= BATCH_WINDOW_MS ? batchIndex + 1 : 0;
   lastEngageAt = now;
   return Math.min(batchIndex, BATCH_MAX) * BATCH_STEP_MS;
+}
+
+function cascadeOffsetMs(element: HTMLElement): number {
+  if (getRevealProgress() === 0) {
+    const top = element.getBoundingClientRect().top;
+    const t = Math.min(1, Math.max(0, top / window.innerHeight));
+    return Math.round(t * CASCADE_SPAN_MS);
+  }
+  return nextBatchOffsetMs();
 }
 
 export function bindToRevealClock(
@@ -94,8 +114,8 @@ export function bindToRevealClock(
 
   const apply: RevealApply = timeline
     ? (_progress, seconds) => {
-      timeline?.time(seconds); // events suppressed: we detect the end below
-    }
+        timeline?.time(seconds); // events suppressed: we detect the end below
+      }
     : (tlOrApply as RevealApply);
 
   const toSeconds = (progress: number) =>
@@ -150,7 +170,9 @@ export function bindToRevealClock(
   const engage = () => {
     if (engaged || revealed) return;
     engaged = true;
-    if (cascade && timeline && !isInView) delayMs = delay + nextBatchOffsetMs();
+    if (cascade && timeline && !isInView) {
+      delayMs = delay + cascadeOffsetMs(element);
+    }
     onStart?.();
     observer?.disconnect();
     observer = null;
