@@ -73,7 +73,7 @@ export default function MediaBlock({
   return (
     <figure className={`${width} ${className ?? ""}`}>
       <ImageReveal
-        frameClassName="relative block"
+        frameClassName={`relative block ${block.kind === "video" ? "aspect-video" : COVER_ASPECT}`}
         className="relative block"
         threshold={0.65}
         duration={1200}
