@@ -73,7 +73,11 @@ export default function MediaBlock({
   return (
     <figure className={`${width} ${className ?? ""}`}>
       <BrowserFrame address={hostname(url)}>
-        <span className={`relative block overflow-hidden ${COVER_ASPECT}`}>
+        <span
+          className={`relative block overflow-hidden ${
+            block.kind === "video" ? "aspect-video" : COVER_ASPECT
+          }`}
+        >
           {block.kind === "video" ? (
             <ProjectVideo
               src={block.src}

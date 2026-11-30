@@ -149,7 +149,7 @@ export default async function ProjectPage({ params }: Props) {
               title={project.title}
               url={project.url}
               priority
-              bleed
+              bleed={project.media[0].kind !== "video"}
             />
           </div>
         ) : null}

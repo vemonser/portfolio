@@ -1,7 +1,7 @@
 import { Fragment } from "react";
 import { Composition } from "remotion";
 
-import { AnomMotion, ANOM_MOTION_DURATION } from "./AnomMotion";
+import { AnomMotion, anomMotionMetadata } from "./AnomMotion";
 import { ProjectFilm, PROJECT_FILM_DURATION } from "./ProjectFilm";
 import { Showreel } from "./Showreel";
 import { DesktopLive, desktopLiveMetadata } from "./showcase/DesktopLive";
@@ -44,10 +44,11 @@ export const RemotionRoot = () => {
       <Composition
         id="AnomMotion"
         component={AnomMotion}
-        durationInFrames={ANOM_MOTION_DURATION}
+        durationInFrames={300}
         fps={30}
         width={1920}
         height={1080}
+        calculateMetadata={anomMotionMetadata}
       />
 
       {PROJECTS.map((project) => (
