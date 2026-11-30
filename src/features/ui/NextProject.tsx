@@ -15,9 +15,9 @@ type Props = {
 
 /**
  * The case study's closing chapter: the next project, at full width, as one
- * link. The unified cursor reads `data-cursor="view"` and grows green with a
- * VIEW label, like the project cards. The title sits on the left and "Visit
- * site" at the end on the right.
+ * link. The arrow points forward, along the reading direction, while the
+ * project identity stays fixed. The unified cursor reads `data-cursor="view"`
+ * and grows green with a VIEW label, like the project cards.
  *
  * The top border is an animated line drawn on `::before` (the `::after`
  * pseudo is taken by the underline). The link is the host itself — it is not
@@ -63,13 +63,24 @@ export default function NextProject({ project, label }: Props) {
           {project.title}
         </TextReveal>
 
-        <TextReveal
-          as="span"
-          split="words"
-          className="font-label text-t-12 uppercase tracking-[var(--track-compact)] text-fg-muted transition-colors duration-[var(--dur-base)] group-hover:text-lime"
+        <span
+          aria-hidden="true"
+          className="grid h-14 w-14 shrink-0 place-items-center rounded-full border border-bone/20 transition-[transform,background-color,border-color] duration-[var(--dur-base)] ease-[var(--ease-editorial)] group-hover:border-lime group-hover:bg-lime group-hover:text-ink"
         >
-          Visit site
-        </TextReveal>
+          <svg
+            viewBox="0 0 24 24"
+            width="22"
+            height="22"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.4"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            focusable="false"
+          >
+            <path d="M4 12h15M13 6l6 6-6 6" />
+          </svg>
+        </span>
       </span>
 
       <span className="mt-[var(--space-2)] block font-label text-t-14 uppercase tracking-[var(--track)] text-warm">
