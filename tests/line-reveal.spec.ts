@@ -148,7 +148,7 @@ test.describe("line-reveal migration verification", () => {
         obs = new PerformanceObserver((list) => {
           for (const entry of list.getEntries()) {
             if (entry.entryType === "layout-shift")
-              shifts.push((entry as any).value);
+              shifts.push((entry as PerformanceEntry & { value: number }).value);
             if (entry.entryType === "longtask")
               longTasks.push(entry.duration);
           }
