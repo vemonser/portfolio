@@ -109,10 +109,11 @@ export const anomMotionMetadata: CalculateMetadataFunction<
 });
 
 /**
- * One capture, scrolled by its stepped timeline. When `reveal` is set, a
- * page-coloured plate covers the frame and collapses downward (origin bottom)
- * once the transition passes REVEAL_START, uncovering the page top-down while
- * it settles from a 1.16 push-in — the ImageReveal pattern.
+ * One capture, scrolled by its stepped timeline. When `reveal` is set, the
+ * page is uncovered top-down by a clip that grows from the top edge, while it
+ * settles from a 1.16 push-in — the ImageReveal pattern. The background is
+ * transparent so the outgoing page (home, still playing underneath) shows
+ * through the part not yet revealed, which makes the wipe clearly visible.
  */
 function Walkthrough({
   capture,
@@ -128,14 +129,14 @@ function Walkthrough({
   const displayHeight = capture.cssHeight * scale;
   const offset = offsetAtFrame(timeline, frame, STEP_EASE);
 
-  // The collapse holds until 65% of the window, then runs to 1.
-  const collapse = reveal
-    ? interpolate(frame, [XFADE * REVEAL_START, XFADE], [1, 0], {
+  // The wipe holds until 65% of the window, then runs to fully open.
+  const open = reveal
+    ? interpolate(frame, [XFADE * REVEAL_START, XFADE], [0, 1], {
         easing: REVEAL_EASE,
         extrapolateLeft: "clamp",
         extrapolateRight: "clamp",
       })
-    : 0;
+    : 1;
   const push = reveal
     ? interpolate(frame, [XFADE * REVEAL_START, XFADE], [REVEAL_SCALE_FROM, 1], {
         easing: REVEAL_EASE,
@@ -145,7 +146,12 @@ function Walkthrough({
     : 1;
 
   return (
-    <AbsoluteFill style={{ background: BLACK, overflow: "hidden" }}>
+    <AbsoluteFill
+      style={{
+        background: reveal ? "transparent" : BLACK,
+        overflow: "hidden",
+      }}
+    >
       <Img
         src={staticFile(capture.image)}
         style={{
@@ -157,17 +163,9 @@ function Walkthrough({
           maxWidth: "none",
           transform: `translateY(${-offset}px) scale(${push})`,
           transformOrigin: "top center",
+          clipPath: reveal ? `inset(0 0 ${(1 - open) * 100}% 0)` : undefined,
         }}
       />
-      {reveal ? (
-        <AbsoluteFill
-          style={{
-            background: BLACK,
-            transform: `scaleY(${collapse})`,
-            transformOrigin: "bottom center",
-          }}
-        />
-      ) : null}
     </AbsoluteFill>
   );
 }
