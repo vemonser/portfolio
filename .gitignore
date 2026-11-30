@@ -52,3 +52,4 @@ next-env.d.ts
 # showcase captures and render intermediates (generated)
 /video/public/captures
 /video/.tmp
+test-results/
