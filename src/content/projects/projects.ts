@@ -18,6 +18,12 @@ export const projects: Project[] = [
     imageHover: "/work/anom-creative/mid-1.webp",
     media: [
       {
+        kind: "video",
+        src: "/work/anom-creative/anom-motion.mp4",
+        poster: "/work/anom-creative/anom-motion.poster.jpg",
+        caption: "Anom Creative — motion case-study film",
+      },
+      {
         kind: "browser",
         src: "/work/anom-creative/hero.webp",
         alt: "Anom Creative — homepage, desktop",
