@@ -37,6 +37,7 @@ export default function PhoneTrio({ srcs, alts, className }: Props) {
               className="absolute inset-0"
               frameClassName="h-full w-full"
               scaleFrom={1.08}
+              threshold={0.65}
             >
               <Image
                 src={src}

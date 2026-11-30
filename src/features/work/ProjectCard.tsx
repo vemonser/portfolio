@@ -33,6 +33,7 @@ export default function ProjectCard({ project, index, href }: Props) {
       <ImageReveal
         frameClassName={COVER_ASPECT}
         className="relative block"
+        threshold={0.65}
       >
         <Parallax
           className="absolute inset-0"

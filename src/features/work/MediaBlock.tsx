@@ -85,6 +85,7 @@ export default function MediaBlock({
             <ImageReveal
               frameClassName={COVER_ASPECT}
               className="relative block"
+              threshold={0.65}
             >
               <Parallax className="absolute inset-0">
                 <Image
