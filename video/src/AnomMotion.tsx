@@ -1,5 +1,6 @@
 import {
   AbsoluteFill,
+  Easing,
   Sequence,
   staticFile,
   useVideoConfig,
@@ -19,15 +20,25 @@ import { STEP_EASE } from "./showcase/components/SteppedScroll";
  * intro, no browser chrome: just the site's own sections, top to bottom, with
  * the stepped camera (hold, eased move, hold) the rest of the pipeline uses.
  *
- * Two captures are chained with a crossfade: the long home page scrolls to its
- * bottom, then dissolves into the about page at its top — no jump back up.
- * Every value is a pure function of the frame, so re-renders are byte-stable.
+ * The two captures are joined with an ImageReveal-style plate: the about page
+ * sits under a page-coloured cover that collapses downward (scaleY 1 -> 0,
+ * origin bottom) to uncover it from the top, while the page settles from a
+ * 1.16 push-in. The collapse holds until 65% of the transition, then plays —
+ * the same timing the on-site image reveals use. Every value is a pure
+ * function of the frame, so re-renders are byte-stable.
  */
 
 const VIEW_W = 1920;
 const VIEW_H = 1080;
 
 const BLACK = "#0b0b0a";
+
+/** Matches ImageReveal's REVEAL_EASE. */
+const REVEAL_EASE = Easing.bezier(0.23, 1, 0.32, 1);
+/** Push-in the page settles from, like ImageReveal's scaleFrom. */
+const REVEAL_SCALE_FROM = 1.16;
+/** Fraction of the transition the cover holds before it collapses. */
+const REVEAL_START = 0.65;
 
 /** Capture geometry, straight from the .sections.json files. */
 const HOME = {
@@ -48,8 +59,8 @@ const HOLD = 24;
 const MOVE = 18;
 const RETURN = 16;
 
-/** Crossfade length between the two pages, in frames. */
-const XFADE = 24;
+/** Crossfade / reveal length between the two pages, in frames. */
+const XFADE = 60;
 
 type Walk = ReturnType<typeof buildTimeline>;
 
@@ -97,33 +108,44 @@ export const anomMotionMetadata: CalculateMetadataFunction<
   durationInFrames: ANOM_MOTION_DURATION,
 });
 
-/** One capture, scrolled by its stepped timeline, with optional crossfade. */
+/**
+ * One capture, scrolled by its stepped timeline. When `reveal` is set, a
+ * page-coloured plate covers the frame and collapses downward (origin bottom)
+ * once the transition passes REVEAL_START, uncovering the page top-down while
+ * it settles from a 1.16 push-in — the ImageReveal pattern.
+ */
 function Walkthrough({
   capture,
   timeline,
-  fadeIn = 0,
+  reveal = false,
 }: {
   capture: typeof HOME;
   timeline: Walk;
-  fadeIn?: number;
+  reveal?: boolean;
 }) {
   const frame = useCurrentFrame();
   const scale = VIEW_W / capture.cssWidth;
   const displayHeight = capture.cssHeight * scale;
   const offset = offsetAtFrame(timeline, frame, STEP_EASE);
 
-  const opacity =
-    fadeIn > 0
-      ? interpolate(frame, [0, fadeIn], [0, 1], {
-          extrapolateLeft: "clamp",
-          extrapolateRight: "clamp",
-        })
-      : 1;
+  // The collapse holds until 65% of the window, then runs to 1.
+  const collapse = reveal
+    ? interpolate(frame, [XFADE * REVEAL_START, XFADE], [1, 0], {
+        easing: REVEAL_EASE,
+        extrapolateLeft: "clamp",
+        extrapolateRight: "clamp",
+      })
+    : 0;
+  const push = reveal
+    ? interpolate(frame, [XFADE * REVEAL_START, XFADE], [REVEAL_SCALE_FROM, 1], {
+        easing: REVEAL_EASE,
+        extrapolateLeft: "clamp",
+        extrapolateRight: "clamp",
+      })
+    : 1;
 
   return (
-    <AbsoluteFill
-      style={{ background: BLACK, overflow: "hidden", opacity }}
-    >
+    <AbsoluteFill style={{ background: BLACK, overflow: "hidden" }}>
       <Img
         src={staticFile(capture.image)}
         style={{
@@ -133,9 +155,19 @@ function Walkthrough({
           width: VIEW_W,
           height: displayHeight,
           maxWidth: "none",
-          transform: `translateY(${-offset}px)`,
+          transform: `translateY(${-offset}px) scale(${push})`,
+          transformOrigin: "top center",
         }}
       />
+      {reveal ? (
+        <AbsoluteFill
+          style={{
+            background: BLACK,
+            transform: `scaleY(${collapse})`,
+            transformOrigin: "bottom center",
+          }}
+        />
+      ) : null}
     </AbsoluteFill>
   );
 }
@@ -152,7 +184,7 @@ export const AnomMotion = () => {
         from={ABOUT_FROM}
         durationInFrames={ABOUT_WALK.totalFrames}
       >
-        <Walkthrough capture={ABOUT} timeline={ABOUT_WALK} fadeIn={XFADE} />
+        <Walkthrough capture={ABOUT} timeline={ABOUT_WALK} reveal />
       </Sequence>
     </AbsoluteFill>
   );
