@@ -47,13 +47,45 @@ type BindOptions = {
   onStart?: () => void;
   /** Fired once, when the animation reaches its end. */
   onComplete?: () => void;
+  /**
+   * Timeline elements that engage in the same burst (the first viewport, or
+   * several blocks entering together) are offset one after another instead of
+   * starting as one. Default true. It never applies to custom `apply`
+   * consumers or to `isInView` hosts (Line / Field), which own their own
+   * stagger; pass false to opt a timeline out as well.
+   */
+  cascade?: boolean;
 };
+
+// A burst is a run of engage() calls less than BATCH_WINDOW_MS apart. Each
+// element in it waits BATCH_STEP_MS longer than the previous one, up to
+// BATCH_MAX steps, so a screenful of blocks reads as a cascade.
+const BATCH_WINDOW_MS = 40;
+const BATCH_STEP_MS = 70;
+const BATCH_MAX = 6;
+let lastEngageAt = -Infinity;
+let batchIndex = 0;
+
+function nextBatchOffsetMs(): number {
+  const now = performance.now();
+  batchIndex = now - lastEngageAt <= BATCH_WINDOW_MS ? batchIndex + 1 : 0;
+  lastEngageAt = now;
+  return Math.min(batchIndex, BATCH_MAX) * BATCH_STEP_MS;
+}
 
 export function bindToRevealClock(
   tlOrApply: gsap.core.Timeline | RevealApply,
   options: BindOptions,
 ): () => void {
-  const { delay = 0, element, isInView = false, onStart, onComplete } = options;
+  const {
+    delay = 0,
+    element,
+    isInView = false,
+    onStart,
+    onComplete,
+    cascade = true,
+  } = options;
+  let delayMs = delay;
 
   let timeline: gsap.core.Timeline | null =
     typeof (tlOrApply as gsap.core.Timeline).time === "function"
@@ -62,12 +94,12 @@ export function bindToRevealClock(
 
   const apply: RevealApply = timeline
     ? (_progress, seconds) => {
-        timeline?.time(seconds); // events suppressed: we detect the end below
-      }
+      timeline?.time(seconds); // events suppressed: we detect the end below
+    }
     : (tlOrApply as RevealApply);
 
   const toSeconds = (progress: number) =>
-    Math.max(0, (progress * REVEAL_MS - delay) / 1000);
+    Math.max(0, (progress * REVEAL_MS - delayMs) / 1000);
 
   let revealed = false;
   let engaged = false;
@@ -118,6 +150,7 @@ export function bindToRevealClock(
   const engage = () => {
     if (engaged || revealed) return;
     engaged = true;
+    if (cascade && timeline && !isInView) delayMs = delay + nextBatchOffsetMs();
     onStart?.();
     observer?.disconnect();
     observer = null;
