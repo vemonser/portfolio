@@ -72,31 +72,26 @@ export default function MediaBlock({
 
   return (
     <figure className={`${width} ${className ?? ""}`}>
-      <BrowserFrame address={hostname(url)}>
-        <span
-          className={`relative block overflow-hidden ${
-            block.kind === "video" ? "aspect-video" : COVER_ASPECT
-          }`}
-        >
-          {block.kind === "video" ? (
-            <ImageReveal
-              frameClassName="aspect-video"
-              className="relative block h-full w-full"
-              threshold={0.65}
-            >
+      <ImageReveal
+        frameClassName="relative block"
+        className="relative block"
+        threshold={0.65}
+        duration={1200}
+      >
+        <BrowserFrame address={hostname(url)}>
+          <span
+            className={`relative block overflow-hidden ${
+              block.kind === "video" ? "aspect-video" : COVER_ASPECT
+            }`}
+          >
+            {block.kind === "video" ? (
               <ProjectVideo
                 src={block.src}
                 poster={block.poster}
                 label={`${title} — scroll-through recording`}
                 className="absolute inset-0 block h-full w-full object-cover"
               />
-            </ImageReveal>
-          ) : (
-            <ImageReveal
-              frameClassName={COVER_ASPECT}
-              className="relative block"
-              threshold={0.65}
-            >
+            ) : (
               <Parallax className="absolute inset-0">
                 <Image
                   src={block.src}
@@ -108,10 +103,10 @@ export default function MediaBlock({
                   className="object-cover object-top"
                 />
               </Parallax>
-            </ImageReveal>
-          )}
-        </span>
-      </BrowserFrame>
+            )}
+          </span>
+        </BrowserFrame>
+      </ImageReveal>
       <Caption>{block.caption}</Caption>
     </figure>
   );
