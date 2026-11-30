@@ -79,12 +79,18 @@ export default function MediaBlock({
           }`}
         >
           {block.kind === "video" ? (
-            <ProjectVideo
-              src={block.src}
-              poster={block.poster}
-              label={`${title} — scroll-through recording`}
-              className="absolute inset-0 block h-full w-full object-cover"
-            />
+            <ImageReveal
+              frameClassName="aspect-video"
+              className="relative block h-full w-full"
+              threshold={0.65}
+            >
+              <ProjectVideo
+                src={block.src}
+                poster={block.poster}
+                label={`${title} — scroll-through recording`}
+                className="absolute inset-0 block h-full w-full object-cover"
+              />
+            </ImageReveal>
           ) : (
             <ImageReveal
               frameClassName={COVER_ASPECT}
