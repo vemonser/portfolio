@@ -5,6 +5,7 @@ import {
   useVideoConfig,
 } from "remotion";
 import type { CalculateMetadataFunction } from "remotion";
+import { Img, interpolate, useCurrentFrame } from "remotion";
 
 import {
   buildTimeline,
@@ -12,16 +13,15 @@ import {
   scaleStops,
 } from "./showcase/timeline";
 import { STEP_EASE } from "./showcase/components/SteppedScroll";
-import { Img } from "remotion";
-import { useCurrentFrame } from "remotion";
 
 /*
  * Anom Motion — a clean 16:9 walkthrough of the live project. No text, no
  * intro, no browser chrome: just the site's own sections, top to bottom, with
  * the stepped camera (hold, eased move, hold) the rest of the pipeline uses.
  *
- * Two captures are chained: the long home page, then the about page. Every
- * value is a pure function of the frame, so re-renders are byte-stable.
+ * Two captures are chained with a crossfade: the long home page scrolls to its
+ * bottom, then dissolves into the about page at its top — no jump back up.
+ * Every value is a pure function of the frame, so re-renders are byte-stable.
  */
 
 const VIEW_W = 1920;
@@ -48,23 +48,48 @@ const HOLD = 24;
 const MOVE = 18;
 const RETURN = 16;
 
+/** Crossfade length between the two pages, in frames. */
+const XFADE = 24;
+
 type Walk = ReturnType<typeof buildTimeline>;
 
-function walk(capture: typeof HOME | typeof ABOUT): Walk {
+/**
+ * Builds a stepped timeline. `returnToTop: false` drops the trailing move back
+ * to offset 0, so the camera ends parked at the bottom of the page — which is
+ * what lets the next page dissolve in without a jump up.
+ */
+function walk(
+  capture: typeof HOME | typeof ABOUT,
+  { returnToTop = true }: { returnToTop?: boolean } = {},
+): Walk {
   const scale = VIEW_W / capture.cssWidth;
-  return buildTimeline(scaleStops(capture.stops, scale), {
+  const timeline = buildTimeline(scaleStops(capture.stops, scale), {
     viewportHeight: VIEW_H,
     imageHeight: capture.cssHeight * scale,
     holdFrames: HOLD,
     moveFrames: MOVE,
     returnFrames: RETURN,
   });
+
+  if (!returnToTop) {
+    const last = timeline.segments[timeline.segments.length - 1];
+    if (last && last.kind === "move" && last.to === 0) {
+      timeline.segments.pop();
+      const prev = timeline.segments[timeline.segments.length - 1];
+      timeline.totalFrames = prev ? prev.endFrame + 1 : 0;
+    }
+  }
+
+  return timeline;
 }
 
-const HOME_WALK = walk(HOME);
-const ABOUT_WALK = walk(ABOUT);
+const HOME_WALK = walk(HOME, { returnToTop: false });
+const ABOUT_WALK = walk(ABOUT, { returnToTop: false });
 
-export const ANOM_MOTION_DURATION = HOME_WALK.totalFrames + ABOUT_WALK.totalFrames;
+/** About starts XFADE frames before home ends, so the two overlap. */
+const ABOUT_FROM = HOME_WALK.totalFrames - XFADE;
+
+export const ANOM_MOTION_DURATION = ABOUT_FROM + ABOUT_WALK.totalFrames;
 
 export const anomMotionMetadata: CalculateMetadataFunction<
   Record<string, unknown>
@@ -72,15 +97,33 @@ export const anomMotionMetadata: CalculateMetadataFunction<
   durationInFrames: ANOM_MOTION_DURATION,
 });
 
-/** One capture, scrolled by its stepped timeline. */
-function Walkthrough({ capture, timeline }: { capture: typeof HOME; timeline: Walk }) {
+/** One capture, scrolled by its stepped timeline, with optional crossfade. */
+function Walkthrough({
+  capture,
+  timeline,
+  fadeIn = 0,
+}: {
+  capture: typeof HOME;
+  timeline: Walk;
+  fadeIn?: number;
+}) {
   const frame = useCurrentFrame();
   const scale = VIEW_W / capture.cssWidth;
   const displayHeight = capture.cssHeight * scale;
   const offset = offsetAtFrame(timeline, frame, STEP_EASE);
 
+  const opacity =
+    fadeIn > 0
+      ? interpolate(frame, [0, fadeIn], [0, 1], {
+          extrapolateLeft: "clamp",
+          extrapolateRight: "clamp",
+        })
+      : 1;
+
   return (
-    <AbsoluteFill style={{ background: BLACK, overflow: "hidden" }}>
+    <AbsoluteFill
+      style={{ background: BLACK, overflow: "hidden", opacity }}
+    >
       <Img
         src={staticFile(capture.image)}
         style={{
@@ -105,8 +148,11 @@ export const AnomMotion = () => {
       <Sequence from={0} durationInFrames={HOME_WALK.totalFrames}>
         <Walkthrough capture={HOME} timeline={HOME_WALK} />
       </Sequence>
-      <Sequence from={HOME_WALK.totalFrames} durationInFrames={ABOUT_WALK.totalFrames}>
-        <Walkthrough capture={ABOUT} timeline={ABOUT_WALK} />
+      <Sequence
+        from={ABOUT_FROM}
+        durationInFrames={ABOUT_WALK.totalFrames}
+      >
+        <Walkthrough capture={ABOUT} timeline={ABOUT_WALK} fadeIn={XFADE} />
       </Sequence>
     </AbsoluteFill>
   );
