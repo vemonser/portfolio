@@ -17,7 +17,9 @@
  *
  * pseudo selection: single-edge lines draw on ::after by default. Add
  * .line-pseudo-before to draw on ::before instead (e.g. when ::after is taken
- * by an underline). edge="y" always uses ::before (top) and ::after (bottom).
+ * by an underline). A host with .line-pseudo-before never gets the default
+ * ::after rules, so the element's own ::after stays untouched.
+ * edge="y" always uses ::before (top) and ::after (bottom).
  */
 
 .line-host {
@@ -49,30 +51,30 @@
 }
 
 /* --- line variant: a single side (top / bottom / start) --- */
-/* default: line drawn on ::after */
-.line-line.edge-top::after,
-.line-line.edge-bottom::after,
-.line-line.edge-start::after {
+/* default: line drawn on ::after (NOT when .line-pseudo-before is set) */
+.line-line.edge-top:not(.line-pseudo-before)::after,
+.line-line.edge-bottom:not(.line-pseudo-before)::after,
+.line-line.edge-start:not(.line-pseudo-before)::after {
   content: "";
   position: absolute;
   pointer-events: none;
   background: var(--line-color);
 }
-.line-line.edge-top::after {
+.line-line.edge-top:not(.line-pseudo-before)::after {
   inset-inline: 0;
   inset-block-start: calc(var(--line-w) * -1);
   height: var(--line-w);
   transform: scaleX(var(--line-p));
   transform-origin: var(--line-origin) center;
 }
-.line-line.edge-bottom::after {
+.line-line.edge-bottom:not(.line-pseudo-before)::after {
   inset-inline: 0;
   inset-block-end: calc(var(--line-w) * -1);
   height: var(--line-w);
   transform: scaleX(var(--line-p));
   transform-origin: var(--line-origin) center;
 }
-.line-line.edge-start::after {
+.line-line.edge-start:not(.line-pseudo-before)::after {
   inset-block: 0;
   inset-inline-start: calc(var(--line-w) * -1);
   width: var(--line-w);
@@ -137,7 +139,7 @@
 }
 
 /* --- box variant: full border, keeps border-radius --- */
-.line-box::after {
+.line-box:not(.line-pseudo-before)::after {
   content: "";
   position: absolute;
   inset: calc(var(--line-w) * -1);
@@ -161,7 +163,8 @@
 
 /* Hover/focus color change: set --line-color on the host; the pseudo
    transitions its own border-color / background-color. Opt in per host with
-   .line-hover-lime (scope via .group:hover for children of a group). */
+   .line-hover-lime (scope via .group:hover for children of a group). Only
+   works on an element that is itself a .line-host. */
 .line-host.line-hover-lime:hover,
 .line-host.line-hover-lime:focus-visible,
 .group:hover .line-host.line-hover-lime {
@@ -176,7 +179,7 @@
 .line-host.line-overflow {
   border: 0 !important;
 }
-.line-box.line-overflow::after,
+.line-box.line-overflow:not(.line-pseudo-before)::after,
 .line-box.line-overflow.line-pseudo-before::before {
   inset: 0;
 }

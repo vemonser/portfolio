@@ -86,7 +86,7 @@ export default function ContactForm({
         />
       </div>
 
-      <Field id={IDS.name} label={labels.name} error={errors.name}>
+      <Field id={IDS.name} label={labels.name} error={errors.name} delay={0}>
         {(control) => (
           <input
             {...control}
@@ -102,7 +102,7 @@ export default function ContactForm({
         )}
       </Field>
 
-      <Field id={IDS.email} label={labels.email} error={errors.email}>
+      <Field id={IDS.email} label={labels.email} error={errors.email} delay={120}>
         {(control) => (
           <input
             {...control}
@@ -120,7 +120,7 @@ export default function ContactForm({
         )}
       </Field>
 
-      <Field id={IDS.message} label={labels.message} error={errors.message}>
+      <Field id={IDS.message} label={labels.message} error={errors.message} delay={240}>
         {(control) => (
           <textarea
             {...control}

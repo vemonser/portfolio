@@ -1522,3 +1522,10 @@ html[data-js="false"] [data-media] {
   }
 }
 
+.field__control:focus-within {
+  --line-color: var(--color-lime);
+}
+.field__control:has(:focus-visible) {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}

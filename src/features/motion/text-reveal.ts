@@ -9,9 +9,25 @@ gsap.registerPlugin(SplitText);
 
 export type TextSplit = "lines" | "words";
 
+type Options = {
+  /** Lines suit prose; words suit display type. */
+  split?: TextSplit;
+  /** Stagger between units, in milliseconds. */
+  stagger?: number;
+  /** Wait after the reveal clock starts, in milliseconds. */
+  delay?: number;
+  /** How long EACH line/word takes to rise, in milliseconds. */
+  duration?: number;
+};
+
 // The same curve as the loading screen's letter entrance and the route
 // curtain's label, so every masked arrival reads as the same gesture.
+// expo.out is very front-loaded (about 90% of the rise happens in the first
+// third of `duration`), so the stagger has to be generous to stay visible.
 const EASE = "expo.out";
+
+const DEFAULT_STAGGER_WORDS_MS = 55;
+const DEFAULT_STAGGER_LINES_MS = 110;
 
 function prefersReducedMotion(): boolean {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -21,15 +37,11 @@ function prefersReducedMotion(): boolean {
  * Splits one element into masked lines or words and reveals them from below
  * once it reaches the viewport.
  *
- * The shared reveal clock is linear and in real time (`progress * REVEAL_MS`
- * milliseconds). While the clock runs, the element's timeline is positioned on
- * it with `time()`, so the rise moves with the retracting curtain edge. The
- * element's own ease is applied once, by its tween. When the clock finishes
- * before the timeline does, the timeline simply continues in real time, so a
- * long delay or a long stagger never freezes half way.
- *
- * Elements below the fold keep the IntersectionObserver and play in real time
- * when they arrive.
+ * Timing lives in bindToRevealClock: the element follows the shared linear
+ * reveal clock while it runs (so the rise moves with the retracting curtain
+ * edge), and an element that arrives after the clock has finished runs its own
+ * copy of it in real time. The element's own ease is applied once, by its
+ * tween.
  */
 export function setupTextReveal(
   element: HTMLElement,
@@ -64,7 +76,11 @@ export function setupTextReveal(
 
   // Each unit's own rise, and the gap between units, in seconds.
   const perUnit = duration / 1000;
-  const step = (stagger ?? (split === "words" ? 30 : 90)) / 1000;
+  const step =
+    (stagger ??
+      (split === "words"
+        ? DEFAULT_STAGGER_WORDS_MS
+        : DEFAULT_STAGGER_LINES_MS)) / 1000;
   const unitDisplay = split === "words" ? "inline-block" : "block";
   const applyDisplay = (nodes: ArrayLike<HTMLElement>) => {
     for (const node of Array.from(nodes)) node.style.display = unitDisplay;
@@ -72,11 +88,27 @@ export function setupTextReveal(
 
   let splitter: SplitText | null = null;
   let cleanup: (() => void) | null = null;
+  // Survives re-splits: once the text has arrived it must never be hidden and
+  // played again because the window was resized or a font finished loading.
+  let done = false;
 
   const start = (targets: HTMLElement[]) => {
+    // autoSplit calls this again on every re-split. Drop the previous binding
+    // (subscription, observer, timeline) before making a new one.
+    cleanup?.();
+    cleanup = null;
+
     applyDisplay(targets);
 
     if (targets.length === 0) {
+      done = true;
+      element.dataset.prepared = "true";
+      element.dataset.revealed = "true";
+      return;
+    }
+
+    if (done) {
+      gsap.set(targets, { yPercent: 0 });
       element.dataset.prepared = "true";
       element.dataset.revealed = "true";
       return;
@@ -85,12 +117,7 @@ export function setupTextReveal(
     // Start state: every unit one line below the mask.
     gsap.set(targets, { yPercent: 110 });
 
-    const tl = gsap.timeline({
-      paused: true,
-      onComplete: () => {
-        element.dataset.revealed = "true";
-      },
-    });
+    const tl = gsap.timeline({ paused: true });
     tl.to(targets, {
       yPercent: 0,
       duration: perUnit,
@@ -106,6 +133,7 @@ export function setupTextReveal(
         element.dataset.prepared = "true";
       },
       onComplete: () => {
+        done = true;
         element.dataset.revealed = "true";
       },
     });
@@ -132,6 +160,7 @@ export function setupTextReveal(
 
   return () => {
     cleanup?.();
+    cleanup = null;
     splitter?.revert();
     splitter = null;
     delete element.dataset.textReveal;
@@ -141,14 +170,3 @@ export function setupTextReveal(
     delete element.dataset.revealDuration;
   };
 }
-
-type Options = {
-  /** Lines suit prose; words suit display type. */
-  split?: TextSplit;
-  /** Stagger between units, in milliseconds. */
-  stagger?: number;
-  /** Wait after the reveal clock starts, in milliseconds. */
-  delay?: number;
-  /** How long EACH line/word takes to rise, in milliseconds. */
-  duration?: number;
-};

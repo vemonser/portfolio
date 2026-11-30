@@ -12,18 +12,24 @@ import {
  * Positions an animation on the shared reveal clock.
  *
  * The clock is LINEAR and in real time (`progress * REVEAL_MS` milliseconds).
- * While the clock runs, `apply` is called with `progress` (0..1) and the
- * equivalent seconds, so the caller scrubs its own timeline exactly once and
- * applies its own ease exactly once. When the clock reaches 1 the animation
- * continues in real time, so a long delay or a long stagger never freezes
- * halfway. Elements below the fold are observed and play in real time when
- * they enter the viewport.
+ * Three situations, one rule:
  *
- * `tlOrApply` is either a paused GSAP timeline (scrubbed with
- * `tl.time(seconds)`) or a custom `apply(progress, seconds)` function.
+ *  1. The clock has not finished (a direct load under the loader, or a route
+ *     transition): the element FOLLOWS it. `apply` is called with the clock's
+ *     progress and the equivalent seconds, so the caller scrubs its own
+ *     timeline once and applies its own ease once. When the clock reaches 1
+ *     a timeline continues in real time, so a long delay or stagger never
+ *     freezes half way.
+ *  2. The element engages after the clock has already finished (it scrolled
+ *     into view later): it runs a PRIVATE copy of the same clock, 0 -> 1 over
+ *     REVEAL_MS in real time, through the exact same code path as (1). It
+ *     never jumps to the end.
+ *  3. Reduced motion: final state immediately.
  *
- * Returns a cleanup function (disconnects the observer, unsubscribes, kills
- * the timeline).
+ * `tlOrApply` is a paused GSAP timeline (scrubbed with `tl.time(seconds)`) or
+ * a custom `apply(progress, seconds)` function.
+ *
+ * Returns a cleanup function (disconnects, unsubscribes, kills the timeline).
  */
 export type RevealApply = (progress: number, seconds: number) => void;
 
@@ -32,12 +38,14 @@ type BindOptions = {
   delay?: number;
   /** Element to observe for entering the viewport. */
   element: HTMLElement;
-  /** Start already in view (no IntersectionObserver support, or pre-observed). */
+  /**
+   * The caller already knows the element is in view (or has its own
+   * observer): engage immediately, do not wait for an IntersectionObserver.
+   */
   isInView?: boolean;
-  /** Fired once the element starts engaging with the clock (enters the viewport
-      or is already in view). Used to mark the element as "prepared". */
+  /** Fired once, when the element starts engaging with the clock. */
   onStart?: () => void;
-  /** Fired once the animation reaches its end. */
+  /** Fired once, when the animation reaches its end. */
   onComplete?: () => void;
 };
 
@@ -47,108 +55,121 @@ export function bindToRevealClock(
 ): () => void {
   const { delay = 0, element, isInView = false, onStart, onComplete } = options;
 
-  let timeline: gsap.core.Timeline | null = null;
-  let apply: RevealApply;
-  if (
-    tlOrApply &&
+  let timeline: gsap.core.Timeline | null =
     typeof (tlOrApply as gsap.core.Timeline).time === "function"
-  ) {
-    timeline = tlOrApply as gsap.core.Timeline;
-    apply = (progress, seconds) => {
-      timeline!.time(seconds);
-      if (timeline!.time() >= timeline!.duration()) {
-        complete();
-      }
-    };
-  } else {
-    apply = tlOrApply as RevealApply;
-  }
+      ? (tlOrApply as gsap.core.Timeline)
+      : null;
 
-  const seconds = (progress: number) =>
+  const apply: RevealApply = timeline
+    ? (_progress, seconds) => {
+        timeline?.time(seconds); // events suppressed: we detect the end below
+      }
+    : (tlOrApply as RevealApply);
+
+  const toSeconds = (progress: number) =>
     Math.max(0, (progress * REVEAL_MS - delay) / 1000);
 
   let revealed = false;
-  let inView = isInView;
-  let localOnly = false;
+  let engaged = false;
+  let following = false;
   let observer: IntersectionObserver | null = null;
   let unsubscribe: (() => void) | null = null;
+  let localClock: gsap.core.Tween | null = null;
+
+  const stopFollowing = () => {
+    following = false;
+    unsubscribe?.();
+    unsubscribe = null;
+    localClock?.kill();
+    localClock = null;
+  };
 
   const complete = () => {
+    if (revealed) return;
     revealed = true;
+    stopFollowing();
     onComplete?.();
   };
 
-  /** Put the playhead where the clock says. Events are suppressed by time(). */
-  const scrub = (progress: number) => {
-    if (revealed || localOnly) return;
-    apply(progress, seconds(progress));
-    if (progress >= 1) {
-      // The clock is over. Carry on from the same spot in real time instead
-      // of freezing wherever the clock happened to stop.
-      localOnly = true;
-      apply(1, seconds(1));
-      if (timeline) {
-        if (timeline.time() >= timeline.duration()) complete();
-        else timeline.play();
-      } else {
+  // After the hand-off the timeline plays by itself; this fires when it ends.
+  // Zero length at the very end, so it does not change the duration.
+  if (timeline) timeline.call(complete, [], timeline.duration());
+
+  /** One step of the clock (shared or private). */
+  const follow = (progress: number) => {
+    if (!following || revealed) return;
+    apply(progress, toSeconds(progress));
+
+    if (timeline) {
+      if (timeline.time() >= timeline.duration()) {
         complete();
+        return;
       }
+      if (progress >= 1) {
+        // Clock over, timeline not: carry on from the same spot.
+        stopFollowing();
+        timeline.play();
+      }
+    } else if (progress >= 1) {
+      complete();
     }
   };
 
-  const start = () => {
-    if (revealed || inView) return;
-    inView = true;
+  const engage = () => {
+    if (engaged || revealed) return;
+    engaged = true;
     onStart?.();
     observer?.disconnect();
     observer = null;
-    scrub(getRevealProgress());
+    following = true;
+
     if (getRevealProgress() >= 1) {
-      localOnly = true;
-      if (timeline) timeline.play();
-      else complete();
+      // The clock already finished: run our own copy of it in real time.
+      const state = { p: 0 };
+      localClock = gsap.to(state, {
+        p: 1,
+        duration: REVEAL_MS / 1000,
+        ease: "none",
+        onUpdate: () => follow(state.p),
+      });
       return;
     }
-    unsubscribe = subscribeRevealProgress((progress) => {
-      if (!inView || revealed || localOnly) return;
-      scrub(progress);
-    });
+
+    // Calls `follow` once immediately with the current value.
+    const off = subscribeRevealProgress(follow);
+    if (following && !revealed) unsubscribe = off;
+    else off();
+  };
+
+  const cleanup = () => {
+    observer?.disconnect();
+    observer = null;
+    stopFollowing();
+    timeline?.kill();
+    timeline = null;
   };
 
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    apply(1, seconds(1));
+    if (timeline) timeline.progress(1);
+    else apply(1, toSeconds(1));
     complete();
-    return () => {
-      unsubscribe?.();
-      observer?.disconnect();
-      timeline?.kill();
-    };
+    return cleanup;
   }
 
-  // Start state: progress 0, before entering the viewport / before the clock.
-  apply(0, seconds(0));
+  // Parked state, before the element engages with the clock.
+  apply(0, toSeconds(0));
 
-  if (isInView) {
-    start();
-  } else if (!("IntersectionObserver" in window)) {
-    start();
+  if (isInView || !("IntersectionObserver" in window)) {
+    engage();
   } else {
     observer = new IntersectionObserver(
       (entries) => {
-        if (!entries.some((entry) => entry.isIntersecting)) return;
-        start();
+        if (entries.some((entry) => entry.isIntersecting)) engage();
       },
       { threshold: 0.01 },
     );
     observer.observe(element);
   }
 
-  return () => {
-    observer?.disconnect();
-    observer = null;
-    unsubscribe?.();
-    unsubscribe = null;
-    timeline?.kill();
-    timeline = null;
-  };
+  return cleanup;
 }

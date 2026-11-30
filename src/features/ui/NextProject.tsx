@@ -64,7 +64,7 @@ export default function NextProject({ project, label }: Props) {
 
         <span
           aria-hidden="true"
-          className="grid h-14 w-14 shrink-0 place-items-center rounded-full border line-hover-lime transition-[transform,background-color] duration-[var(--dur-base)] ease-[var(--ease-editorial)] group-hover:bg-lime group-hover:text-ink"
+          className="grid h-14 w-14 shrink-0 place-items-center rounded-full border border-bone/20 transition-[transform,background-color,border-color] duration-[var(--dur-base)] ease-[var(--ease-editorial)] group-hover:border-lime group-hover:bg-lime group-hover:text-ink"
         >
           <svg
             viewBox="0 0 24 24"
