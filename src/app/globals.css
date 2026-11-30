@@ -1448,14 +1448,14 @@ html[data-js="false"] [data-media] {
   block-size: 1px;
   background: var(--color-lime);
   transform: scaleX(0);
-  transform-origin: right;
+  transform-origin: left;
   transition: transform var(--dur-slow) var(--ease-editorial);
 }
 
 .next-project:hover::after,
 .next-project:focus-visible::after {
   transform: scaleX(1);
-  transform-origin: left;
+  transform-origin: right;
 }
 
 /*

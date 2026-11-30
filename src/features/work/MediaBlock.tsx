@@ -63,7 +63,12 @@ export default function MediaBlock({
     return (
       <figure className={`${width} ${className ?? ""}`}>
         <div className="relative flex aspect-[16/10] items-center justify-center overflow-hidden rounded-[1.1rem] border border-[var(--line-hairline)] bg-[var(--surface-raised)] shadow-[inset_0_1px_0_rgb(245_241_232_/_0.06)]">
-          <PhoneTrio srcs={block.srcs} alts={block.alts} />
+          <PhoneTrio
+            srcs={block.srcs}
+            alts={block.alts}
+            tabletSrc={block.tabletSrc}
+            tabletAlt={block.tabletAlt}
+          />
         </div>
         <Caption>{block.caption}</Caption>
       </figure>
@@ -75,7 +80,7 @@ export default function MediaBlock({
       <ImageReveal
         frameClassName={`relative block ${block.kind === "video" ? "aspect-video" : COVER_ASPECT}`}
         className="relative block"
-        threshold={0.65}
+        threshold={0.5}
         duration={1200}
       >
         <BrowserFrame address={hostname(url)}>

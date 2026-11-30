@@ -10,7 +10,15 @@ export type ProjectSection = {
 
 export type ProjectMediaBlock =
   | { kind: "browser"; src: string; alt: string; caption?: string }
-  | { kind: "phones"; srcs: string[]; alts: string[]; caption?: string }
+  | {
+      kind: "phones";
+      srcs: string[];
+      alts: string[];
+      /** Optional tablet image, shown larger beside the phones. */
+      tabletSrc?: string;
+      tabletAlt?: string;
+      caption?: string;
+    }
   | {
       kind: "video";
       src: string;

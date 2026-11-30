@@ -40,6 +40,8 @@ export const projects: Project[] = [
           "Anom Creative — mid-page, mobile",
           "Anom Creative — end of page, mobile",
         ],
+        tabletSrc: "/work/anom-creative/tablet.webp",
+        tabletAlt: "Anom Creative — homepage, tablet",
       },
       {
         kind: "browser",
