@@ -81,27 +81,43 @@ test.describe("About timeline", () => {
     await page.goto("/about");
     await page.waitForTimeout(600);
 
-    const dot = page.locator("[data-timeline-node]").first();
-    const box = await dot.boundingBox();
+    const dots = page.locator("[data-timeline-node]");
+    const box = await dots.first().boundingBox();
     expect(box).not.toBeNull();
     expect(Math.round(box!.width)).toBe(11);
     expect(Math.round(box!.height)).toBe(11);
 
-    // Above the timeline the rail is empty and nothing has been reached.
+    // Above the timeline the rail is empty, but the first dot is already lit:
+    // the fill's leading edge starts on it.
     expect(await readFillScale(page)).toBeLessThan(0.05);
-    await expect(dot).toHaveAttribute("data-passed", "false");
+    await expect(dots.first()).toHaveAttribute("data-passed", "true");
+    await expect(dots.last()).toHaveAttribute("data-passed", "false");
 
-    // Scroll the list's midpoint to the viewport's midline: the fill grows
-    // and the dots it has passed light up.
+    // Scroll the list's midpoint to the viewport's midline: the fill grows and
+    // the dots it has reached light up, without the far ones jumping ahead.
     await scrollToTimeline(page);
     expect(await readFillScale(page)).toBeGreaterThan(0.4);
-    await expect(dot).toHaveAttribute("data-passed", "true");
+    await expect(dots.first()).toHaveAttribute("data-passed", "true");
+    await expect(dots.last()).toHaveAttribute("data-passed", "false");
 
-    // Back to the top: the fill empties and the dot is hollow again.
+    // Reached dots always form a prefix: nothing lights up past a hollow one.
+    const states = await dots.evaluateAll((nodes) =>
+      nodes.map((node) => (node as HTMLElement).dataset.passed),
+    );
+    const firstHollow = states.indexOf("false");
+    if (firstHollow !== -1) {
+      expect(states.slice(firstHollow)).toEqual(
+        states.slice(firstHollow).map(() => "false"),
+      );
+    }
+
+    // Back to the top: the fill empties, the first dot stays lit, the rest
+    // are hollow again.
     await page.evaluate(() => window.scrollTo(0, 0));
     await page.waitForTimeout(900);
     expect(await readFillScale(page)).toBeLessThan(0.05);
-    await expect(dot).toHaveAttribute("data-passed", "false");
+    await expect(dots.first()).toHaveAttribute("data-passed", "true");
+    await expect(dots.last()).toHaveAttribute("data-passed", "false");
   });
 
   test("mobile: the timeline stays inside the viewport", async ({ page }) => {

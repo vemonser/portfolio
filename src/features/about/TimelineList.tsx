@@ -21,15 +21,18 @@ type Props = {
  * The timeline's scroll behaviour.
  *
  * The rail is a static hairline track with a lime fill inside it. It starts at
- * the first dot's centre and ends at the last dot's centre — never past the
- * final entry. The fill's `scaleY` is scrubbed 1:1 against the scroll — no
- * catch-up — so the line and the dots share one clock and stay in step in both
- * directions. Each dot is its own trigger: it fills when its top crosses the
- * viewport's midline and empties again when the scroll comes back up.
+ * the first dot's centre and ends at the last dot's centre, so it never runs
+ * past the final entry.
  *
- * The server renders the resting state (full rail, filled dots); this component
- * marks the dots that have not been reached yet before the first paint, so a
- * visitor never sees the whole rail light up and then dim.
+ * One ScrollTrigger owns the scroll: the fill's `scaleY` is scrubbed 1:1
+ * against it, and the same progress paints the dots. Deriving both from one
+ * value is what keeps them in step — a per-dot trigger would fire on the
+ * viewport midline while the fill is normalised to the shorter track, and the
+ * two would drift apart the further down the list you go.
+ *
+ * A dot is filled once the fill's leading edge reaches its centre, so the
+ * first dot is lit from the start and each one empties again when the scroll
+ * comes back up.
  */
 export default function TimelineList({ items }: Props) {
   const listRef = useRef<HTMLOListElement>(null);
@@ -47,9 +50,23 @@ export default function TimelineList({ items }: Props) {
         list.querySelectorAll<HTMLElement>("[data-timeline-node]"),
       );
 
-      // The rail starts at the first dot's centre and stops at the last one,
-      // so it never runs past the entry it belongs to. Re-measured on resize,
-      // because the rows change height with the viewport.
+      // Dot centres, in list-relative pixels. Cached on measure: they only
+      // move when the rows resize, so the scroll handler does no layout reads.
+      let centres: number[] = [];
+      let progress = 0;
+
+      const paint = () => {
+        const start = Number.parseFloat(track.style.top) || 0;
+        const height = Number.parseFloat(track.style.height) || 0;
+        const edge = start + progress * height;
+
+        dots.forEach((dot, index) => {
+          const centre = centres[index];
+          const passed = centre !== undefined && centre <= edge + 0.5;
+          dot.dataset.passed = passed ? "true" : "false";
+        });
+      };
+
       const measure = () => {
         const first = dots[0];
         const last = dots[dots.length - 1];
@@ -63,14 +80,21 @@ export default function TimelineList({ items }: Props) {
         const start = a.top + a.height / 2 - listTop;
         track.style.top = `${start}px`;
         track.style.height = `${b.top + b.height / 2 - listTop - start}px`;
-      };
 
-      measure();
+        centres = dots.map((dot) => {
+          const rect = dot.getBoundingClientRect();
+          return rect.top + rect.height / 2 - listTop;
+        });
+
+        paint();
+      };
 
       const observer = new ResizeObserver(() => {
         measure();
         ScrollTrigger.refresh();
       });
+
+      measure();
 
       if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
         gsap.set(fill, { scaleY: 1 });
@@ -96,24 +120,16 @@ export default function TimelineList({ items }: Props) {
             start: "top center",
             end: "bottom center",
             scrub: true,
+            onUpdate: (self) => {
+              progress = self.progress;
+              paint();
+            },
           },
         },
       );
 
-      dots.forEach((dot) => {
-        ScrollTrigger.create({
-          trigger: dot,
-          start: "top center",
-          onEnter: () => {
-            dot.dataset.passed = "true";
-          },
-          onLeaveBack: () => {
-            dot.dataset.passed = "false";
-          },
-        });
-      });
-
-      ScrollTrigger.refresh();
+      // p = 0 until the list reaches the midline: the first dot is lit.
+      paint();
       observer.observe(list);
 
       return () => observer.disconnect();
