@@ -13,17 +13,39 @@ export type ExperienceEntry = {
   summary: string;
 };
 
+export type TimelineEntry =
+  | {
+      kind: "work";
+      /** e.g. "2024 — Present" */
+      period: string;
+      role: string;
+      company: string;
+      /** One line: what was built, not a list of duties. */
+      summary: string;
+    }
+  | {
+      kind: "project";
+      /** A slug from src/content/projects. An unknown slug is dropped. */
+      slug: string;
+      /** Optional: what you did. Falls back to the project's tagline. */
+      summary?: string;
+    };
 export type StackGroup = {
   label: string;
   items: string[];
 };
 
 export const aboutData: {
+  timeline: TimelineEntry[];
   experience: ExperienceEntry[];
   stack: StackGroup[];
   /** Path to a PDF in /public, or "" to hide the link. */
   cv: string;
 } = {
+  timeline: [
+    { kind: "project", slug: "anom-creative" },
+    { kind: "project", slug: "fambam" },
+  ],
   experience: [],
   stack: [
     { label: "Framework", items: ["Next.js", "React"] },
