@@ -2,6 +2,9 @@
  * Per-project capture overrides. The URL comes from the project data; only
  * behaviour that is specific to a site lives here.
  *
+ * A hand-made image at `public/thumbnails/overrides/<slug>.*` always wins and
+ * the script skips capturing that project.
+ *
  * waitForSelector: an element that only exists once the intro has finished.
  * waitForGone: an overlay/preloader that must be detached or fully transparent
  *   before the shot. This is the primary "intro is over" signal; the fixed
@@ -74,8 +77,9 @@ export const thumbnailOverrides: Record<string, ThumbnailOverride> = {
     previewOffset: 1614,
   },
   "al-ghaith": {
-    // Hero video: 58.9s city loop. 8s is a sharp skyline frame.
-    video: { time: 8 },
+    // Hero video: 58.9s city loop. The camera is still near the start, so an
+    // early frame is the sharpest the loop offers (later frames drift soft).
+    video: { time: 1 },
     // The site frames the video inside a light page margin; crop to the video
     // itself so the card is edge-to-edge like the other three.
     cropToSelector: "#home video",

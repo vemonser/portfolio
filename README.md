@@ -177,6 +177,42 @@ Measured on a 390×844 viewport, 4× CPU throttle and 1.6 Mbps: the h1 is on
 screen at **724 ms** and is the LCP element at **1.86 s**. Before the entrance
 was removed it appeared at **3.1 s**, and the LCP was the 14px header wordmark.
 
+## Project thumbnails
+
+The work cards use a real capture of each live site, never a mockup.
+`pnpm capture:thumbs` regenerates them. It is a standalone Playwright script:
+it never runs `next dev`, so no dev indicator can appear in a shot.
+
+```bash
+pnpm capture:thumbs             # every project
+pnpm capture:thumbs al-ghaith   # one project (positional, or --only=al-ghaith)
+```
+
+- **Output** — `public/projects/<slug>.webp` at 1440×900 (16:10, the card ratio,
+  sharp for 2× displays) plus a 24×15 blur data URL written to
+  `src/content/projects/thumbnails.generated.ts`.
+- **Per-project behaviour** lives in `scripts/thumbnails.config.ts`: readiness
+  selector, an overlay to wait until it detaches, a video freeze time, an
+  optional crop and scroll position. The URL comes from
+  `src/content/projects/projects.ts`.
+- **Determinism** — the capture waits for `document.fonts.ready` and network
+  idle, then freezes CSS motion so a marquee is never caught mid-word and a
+  paused video is nudged through a play/pause cycle so the sought frame is
+  actually painted (headless Chromium does not repaint a paused `<video>`).
+
+### Add a project
+
+1. Add it to `src/content/projects/projects.ts` with a `url`.
+2. Optional: add a `thumbnailOverrides[slug]` entry in
+   `scripts/thumbnails.config.ts` for intro/overlay/video handling.
+3. Run `pnpm capture:thumbs <slug>`.
+
+### Override an image by hand
+
+Put a hand-made image at `public/thumbnails/overrides/<slug>.webp` (or
+`.png` / `.jpg` / `.jpeg`). It always wins: the script skips capturing that
+project and builds the card image from your file.
+
 ## Sharing and search
 
 - **One origin** comes from `NEXT_PUBLIC_SITE_URL` (set it in production; Vercel's

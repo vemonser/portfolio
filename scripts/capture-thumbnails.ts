@@ -26,6 +26,8 @@ import {
 const ROOT = process.cwd();
 const OUT_DIR = path.join(ROOT, "public/projects");
 const WORK_DIR = path.join(ROOT, "public/work");
+/** Hand-made images win over any capture. `<slug>.<ext>` inside this dir. */
+const OVERRIDES_DIR = path.join(ROOT, "public/thumbnails/overrides");
 const GENERATED = path.join(
   ROOT,
   "src/content/projects/thumbnails.generated.ts",
@@ -47,22 +49,55 @@ const HIDE_CSS = `
   }
 `;
 
+/*
+ * Applied only after the intro/overlay has detached, so a preloader that fades
+ * out on `transitionend` is never trapped on screen. From this point the frame
+ * is frozen: no marquee can be caught mid-word and no reveal can be half-painted.
+ */
+const MOTION_CSS = `
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+`;
+
 type Thumb = { slug: string; src: string; blurDataURL: string };
 
 const onlyArg = process.argv.find((arg) => arg.startsWith("--only="));
-const only = onlyArg?.split("=")[1];
+// A bare positional slug also works: `pnpm capture:thumbs al-ghaith`.
+const positional = process.argv
+  .slice(2)
+  .find((arg) => !arg.startsWith("-") && !arg.includes("="));
+const only = onlyArg?.split("=")[1] ?? positional;
 const selected = only
   ? projects.filter((project) => project.slug === only)
   : projects;
 
+if (only && selected.length === 0) {
+  throw new Error(
+    `Unknown project slug "${only}". Known: ${projects
+      .map((project) => project.slug)
+      .join(", ")}`,
+  );
+}
+
 async function manualPath(slug: string): Promise<string | null> {
-  for (const extension of MANUAL_EXTENSIONS) {
-    const candidate = path.join(OUT_DIR, `${slug}.manual.${extension}`);
-    try {
-      await fs.access(candidate);
-      return candidate;
-    } catch {
-      // next extension
+  // Hand-made override first (public/thumbnails/overrides/<slug>.*), then the
+  // legacy public/projects/<slug>.manual.* convention.
+  const dirs = [OVERRIDES_DIR, OUT_DIR];
+  for (const dir of dirs) {
+    for (const extension of MANUAL_EXTENSIONS) {
+      const name =
+        dir === OVERRIDES_DIR
+          ? `${slug}.${extension}`
+          : `${slug}.manual.${extension}`;
+      const candidate = path.join(dir, name);
+      try {
+        await fs.access(candidate);
+        return candidate;
+      } catch {
+        // next extension
+      }
     }
   }
   return null;
@@ -209,7 +244,27 @@ async function freezeVideo(
       });
     }
 
+    // Headless Chromium does not repaint a *paused* <video> after a seek: the
+    // compositor keeps showing the poster/first frame, which is the usual cause
+    // of a soft or wrong capture. Nudge the element through a short play/pause
+    // cycle so the sought frame is actually painted before the screenshot.
+    element.play().catch(() => {});
+    await new Promise<void>((resolve) => setTimeout(resolve, 300));
     element.pause();
+
+    // Wait until the browser has actually painted the sought frame, not just
+    // that `currentTime` changed.
+    const frameReady = element as HTMLVideoElement & {
+      requestVideoFrameCallback?: (callback: () => void) => number;
+    };
+    if (typeof frameReady.requestVideoFrameCallback === "function") {
+      await new Promise<void>((resolve) => {
+        const done = () => resolve();
+        frameReady.requestVideoFrameCallback!(done);
+        setTimeout(done, 1_000);
+      });
+    }
+
     await new Promise<void>((resolve) => {
       requestAnimationFrame(() => requestAnimationFrame(() => resolve()));
     });
@@ -308,6 +363,10 @@ async function preparePage(
   if (override.waitForGone) await waitForGone(page, override.waitForGone);
 
   await settle(page);
+
+  // Freeze motion only now: an overlay that leaves on `transitionend` has
+  // already gone, so killing transitions cannot strand it on screen.
+  await page.addStyleTag({ content: MOTION_CSS });
 
   if (override.video) await freezeVideo(page, override.video);
 
