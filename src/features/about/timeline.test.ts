@@ -28,7 +28,7 @@ describe("resolveTimeline", () => {
     ]);
   });
 
-  it("reads a project's title, year, role and tagline", () => {
+  it("reads a project's title, year, role, tagline and capture", () => {
     expect(resolveTimeline([{ kind: "project", slug: "anom-creative" }])).toEqual([
       {
         kind: "project",
@@ -37,8 +37,25 @@ describe("resolveTimeline", () => {
         org: "Development",
         summary: "Brand systems that think, move and evolve.",
         href: "/work/anom-creative",
+        image: "/work/anom-creative/hero.webp",
+        imageAlt: "Anom Creative — homepage",
       },
     ]);
+  });
+
+  it("leaves a work entry without an image", () => {
+    const [item] = resolveTimeline([
+      {
+        kind: "work",
+        period: "2024",
+        role: "Developer",
+        company: "Studio X",
+        summary: "Shipped the site.",
+      },
+    ]);
+
+    expect(item.image).toBeUndefined();
+    expect(item.imageAlt).toBeUndefined();
   });
 
   it("lets the entry override the project tagline", () => {

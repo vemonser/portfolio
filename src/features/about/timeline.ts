@@ -3,7 +3,7 @@ import { getProject } from "@/content/projects";
 
 export type TimelineItem = {
   kind: TimelineEntry["kind"];
-  /** Mono label in the period column: a period for work, a year for a project. */
+  /** The display number: a period for work, a year for a project. */
   period: string;
   title: string;
   /** The company (work) or the project's role (project). */
@@ -11,6 +11,9 @@ export type TimelineItem = {
   summary: string;
   /** Project entries only: the case-study route. */
   href?: string;
+  /** Project entries only: the real capture, when the project has one. */
+  image?: string;
+  imageAlt?: string;
 };
 
 /**
@@ -47,6 +50,8 @@ export function resolveTimeline(
       org: project.role,
       summary: entry.summary ?? project.tagline,
       href: `/work/${project.slug}`,
+      image: project.image,
+      imageAlt: project.image ? `${project.title} — homepage` : undefined,
     });
   }
 
