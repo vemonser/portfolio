@@ -73,7 +73,7 @@ export const aboutData: {
       role: "Freelance Frontend Developer",
       company: "Self-employed",
       summary:
-        "Bilingual Arabic/English sites on Next.js 16 — Al Ghaith, Anom Creative, Advrt and Fambam — shipped direct with clients.",
+        "Arabic and English sites on Next.js 16 — Al Ghaith, Anom Creative, Advrt and Fambam — shipped direct with clients.",
     },
   ],
   stack: [

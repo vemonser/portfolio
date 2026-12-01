@@ -846,7 +846,6 @@ html.lenis body {
   position: relative;
   display: inline-flex;
   align-items: center;
-  gap: var(--space-1);
   padding-block: 0;
   font-family: var(--font-display);
   font-size: clamp(2rem, 4vw, 3rem);
@@ -861,21 +860,9 @@ html.lenis body {
   color: var(--color-lime);
 }
 
-/*
- * Same rule as the header: the marker is in flow, so every label starts at the
- * same x whether or not it is the current page.
- */
-.nav-item a::before {
-  content: "";
-  flex: none;
-  inline-size: 0.12em;
-  block-size: 0.12em;
-  border-radius: 50%;
-  background: transparent;
-}
-
-.nav-item a[data-active="true"]::before {
-  background: var(--color-lime);
+/* The current page is the accent, not a marker: the label itself turns lime. */
+.nav-item a[data-active="true"] {
+  color: var(--color-lime);
 }
 
 @media (max-width: 639px) {
