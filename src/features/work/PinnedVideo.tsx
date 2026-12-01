@@ -14,10 +14,10 @@ type Props = {
   className?: string;
 };
 
-/** Grow for the first 85% of the pin, then hold at full size. */
-const GROW_PORTION = 0.85;
-/** The small state is 60vw; the base frame is 90vw. */
-const START_VW = 0.6;
+/** Grow across the whole pin, so the frame never snaps to a hold. */
+const GROW_PORTION = 1.0;
+/** The small state is 52vw; the base frame is 90vw. */
+const START_VW = 0.52;
 
 /**
  * The case-study recording starts small, pins when it reaches the top, and
@@ -70,7 +70,8 @@ export default function PinnedVideo({
       const distance = Math.max(1, wrap.offsetHeight - window.innerHeight);
       const progress = Math.min(1, Math.max(0, -rect.top / distance));
       const grow = Math.min(1, progress / GROW_PORTION);
-      const eased = grow * grow * (3 - 2 * grow);
+      // Smootherstep: zero velocity and zero acceleration at both ends.
+      const eased = grow * grow * grow * (grow * (6 * grow - 15) + 10);
 
       const base = frame.offsetWidth || 1;
       const start = Math.min(1, (window.innerWidth * START_VW) / base);

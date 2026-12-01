@@ -91,6 +91,18 @@ export const projects: Project[] = [
         },
       },
       {
+        kind: "media",
+        media: {
+          kind: "video",
+          src: "/work/fambam/fambam-motion.mp4",
+          poster: "/work/fambam/fambam-motion.poster.jpg",
+          width: 1920,
+          height: 1080,
+          pinned: true,
+          caption: "FamBam — motion case-study film",
+        },
+      },
+      {
         kind: "split",
         media: {
           kind: "browser",
@@ -141,6 +153,18 @@ export const projects: Project[] = [
         },
       },
       {
+        kind: "media",
+        media: {
+          kind: "video",
+          src: "/work/advrt/advrt-motion.mp4",
+          poster: "/work/advrt/advrt-motion.poster.jpg",
+          width: 1920,
+          height: 1080,
+          pinned: true,
+          caption: "Advrt — motion case-study film",
+        },
+      },
+      {
         kind: "split",
         media: {
           kind: "browser",
@@ -188,6 +212,18 @@ export const projects: Project[] = [
           kind: "browser",
           src: "/work/al-ghaith/hero.webp",
           alt: "Al Ghaith — homepage, desktop",
+        },
+      },
+      {
+        kind: "media",
+        media: {
+          kind: "video",
+          src: "/work/al-ghaith/al-ghaith-motion.mp4",
+          poster: "/work/al-ghaith/al-ghaith-motion.poster.jpg",
+          width: 1920,
+          height: 1080,
+          pinned: true,
+          caption: "Al Ghaith — motion case-study film",
         },
       },
       {

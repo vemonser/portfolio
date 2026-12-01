@@ -47,17 +47,63 @@ const sans: React.CSSProperties = {
   margin: 0,
 };
 
-const PROJECT = {
-  name: "Anom Creative",
-  url: "anomcreative.com",
-  close: "Brand systems that move.",
-  panels: [
-    { label: "Hero", image: "projects/anom/cover.webp" },
-    { label: "The anomaly", image: "projects/anom/section-a.webp" },
-    { label: "Archive / detail", image: "projects/anom/detail.webp" },
-    { label: "Across devices", image: "projects/anom/mobile.webp" },
-  ],
-} as const;
+type FilmProject = {
+  name: string;
+  url: string;
+  close: string;
+  panels: { label: string; image: string }[];
+};
+
+/**
+ * One entry per film. The four panels are the project's own captures:
+ * cover, first section, a detail, and a device shot.
+ */
+const FILMS: Record<string, FilmProject> = {
+  "anom-creative": {
+    name: "Anom Creative",
+    url: "anomcreative.com",
+    close: "Brand systems that move.",
+    panels: [
+      { label: "Hero", image: "projects/anom/cover.webp" },
+      { label: "The anomaly", image: "projects/anom/section-a.webp" },
+      { label: "Archive / detail", image: "projects/anom/detail.webp" },
+      { label: "Across devices", image: "projects/anom/mobile.webp" },
+    ],
+  },
+  advrt: {
+    name: "Advrt",
+    url: "advrt.vercel.app",
+    close: "Where innovation meets impact in advertising.",
+    panels: [
+      { label: "Hero", image: "projects/advrt/cover.webp" },
+      { label: "Overview", image: "projects/advrt/section-a.webp" },
+      { label: "Detail", image: "projects/advrt/detail.webp" },
+      { label: "Across devices", image: "projects/advrt/mobile.webp" },
+    ],
+  },
+  "al-ghaith": {
+    name: "Al Ghaith",
+    url: "alghaithac.com",
+    close: "Saudi leaders in central cooling and air-conditioning.",
+    panels: [
+      { label: "Hero", image: "projects/al-ghaith/cover.webp" },
+      { label: "Overview", image: "projects/al-ghaith/section-a.webp" },
+      { label: "Detail", image: "projects/al-ghaith/detail.webp" },
+      { label: "Across devices", image: "projects/al-ghaith/mobile.webp" },
+    ],
+  },
+  fambam: {
+    name: "FamBam",
+    url: "fambam-chi.vercel.app",
+    close: "We build bold brands for disruptive companies.",
+    panels: [
+      { label: "Hero", image: "projects/fambam/cover.webp" },
+      { label: "Overview", image: "projects/fambam/section-a.webp" },
+      { label: "Detail", image: "projects/fambam/detail.webp" },
+      { label: "Across devices", image: "projects/fambam/mobile.webp" },
+    ],
+  },
+};
 
 /**
  * Camera keyframes. Each hold is a segment with from === to; each scroll is a
@@ -190,7 +236,7 @@ function Panel({
   );
 }
 
-function ClosePanel() {
+function ClosePanel({ project }: { project: FilmProject }) {
   const frame = useCurrentFrame();
   const rule = interpolate(frame, [386, 410], [0, 1], {
     easing: EASE,
@@ -211,7 +257,7 @@ function ClosePanel() {
       }}
     >
       <div style={{ display: "flex", justifyContent: "space-between" }}>
-        <p style={mono}>{PROJECT.name}</p>
+        <p style={mono}>{project.name}</p>
         <p style={mono}>2026</p>
       </div>
 
@@ -219,7 +265,7 @@ function ClosePanel() {
         <p style={{ ...mono, color: BONE, marginBottom: 26 }}>
           Case study — end
         </p>
-        <h2 style={{ ...sans, fontSize: 156 }}>{PROJECT.close}</h2>
+        <h2 style={{ ...sans, fontSize: 156 }}>{project.close}</h2>
         <div
           style={{
             height: 5,
@@ -233,7 +279,7 @@ function ClosePanel() {
       <div>
         <div style={{ height: 1, background: HAIRLINE, marginBottom: 24 }} />
         <div style={{ display: "flex", justifyContent: "space-between" }}>
-          <p style={{ ...mono, color: BONE }}>{PROJECT.url}</p>
+          <p style={{ ...mono, color: BONE }}>{project.url}</p>
           <p style={{ ...mono }}>Brand systems / Film / Digital</p>
         </div>
       </div>
@@ -241,15 +287,21 @@ function ClosePanel() {
   );
 }
 
-function FilmLabels({ camera }: { camera: number }) {
+function FilmLabels({
+  camera,
+  project,
+}: {
+  camera: number;
+  project: FilmProject;
+}) {
   const frame = useCurrentFrame();
   if (frame > LABELS_END) return null;
 
   const active = Math.min(
-    PROJECT.panels.length - 1,
+    project.panels.length - 1,
     Math.round(camera / PANEL),
   );
-  const chapter = PROJECT.panels[active];
+  const chapter = project.panels[active];
 
   const enter = interpolate(frame, [0, 10], [0, 1], {
     extrapolateLeft: "clamp",
@@ -276,7 +328,7 @@ function FilmLabels({ camera }: { camera: number }) {
         <p style={{ ...mono, color: BONE }}>
           {String(active + 1).padStart(2, "0")} / {chapter.label}
         </p>
-        <p style={{ ...mono, color: BONE }}>{PROJECT.url}</p>
+        <p style={{ ...mono, color: BONE }}>{project.url}</p>
       </div>
 
       <div
@@ -289,14 +341,15 @@ function FilmLabels({ camera }: { camera: number }) {
           justifyContent: "space-between",
         }}
       >
-        <p style={{ ...mono }}>{PROJECT.name} — case study</p>
+        <p style={{ ...mono }}>{project.name} — case study</p>
         <p style={{ ...mono }}>2026</p>
       </div>
     </div>
   );
 }
 
-export const ProjectFilm = () => {
+export const ProjectFilm = ({ slug }: { slug: string }) => {
+  const project = FILMS[slug] ?? FILMS["anom-creative"];
   useFonts();
   const frame = useCurrentFrame();
   const camera = cameraAt(frame);
@@ -331,21 +384,24 @@ export const ProjectFilm = () => {
             filter: blur > 0.05 ? `blur(${blur}px)` : undefined,
           }}
         >
-          {PROJECT.panels.map((panel, index) => (
+          {project.panels.map((panel, index) => (
             <Panel
               key={panel.image}
               image={panel.image}
               hideSiteHeader={index === 1}
             />
           ))}
-          <ClosePanel />
+          <ClosePanel project={project} />
         </div>
       </div>
 
-      <FilmLabels camera={camera} />
+      <FilmLabels camera={camera} project={project} />
       <Vignette />
     </AbsoluteFill>
   );
 };
 
 export const PROJECT_FILM_DURATION = TOTAL;
+
+/** The slugs that have a rendered film, in render order. */
+export const FILM_SLUGS = Object.keys(FILMS);

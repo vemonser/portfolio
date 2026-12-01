@@ -4,15 +4,15 @@ import { getProjects } from "../../content/projects";
 import { REVEAL_MS } from "../motion/reveal-progress";
 
 /* Timing constants for the route curtain. */
-export const COVER_S = 1.0;
+export const COVER_S = 1.2;
 // Derived from the shared reveal clock so the curtain edge and the content
 // clock always run for exactly the same time. Change REVEAL_MS, not this.
 export const REVEAL_S = REVEAL_MS / 1000;
-export const LABEL_IN_S = 0.4;
-export const LABEL_OUT_S = 0.4;
+export const LABEL_IN_S = 0.45;
+export const LABEL_OUT_S = 0.45;
 export const PUSH_AT = 0.5;
 export const LABEL_START_AT = 0.35;
-export const TRAIL_LAG = 0.1;
+export const TRAIL_LAG = 0.12;
 export const BULGE_RATIO = 0.6;
 export const CTRL_X_RATIO = 0.27;
 export const MAX_HOLD_S = 1.4;

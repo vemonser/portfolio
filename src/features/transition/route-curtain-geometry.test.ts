@@ -26,14 +26,14 @@ import {
 } from "./route-curtain-geometry";
 
 describe("route curtain constants", () => {
-  it("keeps the original timing values", () => {
-    expect(COVER_S).toBe(1.0);
-    expect(REVEAL_S).toBe(1.1);
-    expect(LABEL_IN_S).toBe(0.4);
-    expect(LABEL_OUT_S).toBe(0.4);
+  it("keeps the tuned timing values", () => {
+    expect(COVER_S).toBe(1.2);
+    expect(REVEAL_S).toBe(1.2);
+    expect(LABEL_IN_S).toBe(0.45);
+    expect(LABEL_OUT_S).toBe(0.45);
     expect(PUSH_AT).toBe(0.5);
     expect(LABEL_START_AT).toBe(0.35);
-    expect(TRAIL_LAG).toBe(0.1);
+    expect(TRAIL_LAG).toBe(0.12);
     expect(BULGE_RATIO).toBe(0.6);
     expect(CTRL_X_RATIO).toBe(0.27);
     expect(MAX_HOLD_S).toBe(1.4);
@@ -58,7 +58,7 @@ describe("easeOutExpo", () => {
 describe("trailProgress", () => {
   it("stays at 0 until the lag", () => {
     expect(trailProgress(0)).toBe(0);
-    expect(trailProgress(0.1)).toBe(0);
+    expect(trailProgress(0.12)).toBe(0);
   });
 
   it("reaches 1 at the end", () => {
@@ -66,7 +66,7 @@ describe("trailProgress", () => {
   });
 
   it("maps the remaining range linearly", () => {
-    expect(trailProgress(0.5)).toBeCloseTo((0.5 - 0.1) / (1 - 0.1));
+    expect(trailProgress(0.5)).toBeCloseTo((0.5 - 0.12) / (1 - 0.12));
   });
 });
 
