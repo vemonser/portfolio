@@ -379,11 +379,11 @@ html[data-hero-loader="skip"] .ld {
 }
 
 .ld__run--start {
-  transform-origin: left center;
+  transform-origin: var(--origin-start) center;
 }
 
 .ld__run--end {
-  transform-origin: right center;
+  transform-origin: var(--origin-end) center;
 }
 
 .ld__char {

@@ -29,19 +29,19 @@ export default function ContactCta() {
         <TextReveal
           id="cta-title"
           as="h2"
-          className={`${displayCta} mt-[var(--space-3)] max-w-[18ch]`}
+          className={`${displayCta} mt-6 max-w-[18ch]`}
         >
           {cta.title}
         </TextReveal>
       </div>
 
-      <div className="mt-[var(--space-5)] grid items-start gap-[var(--space-4)] md:grid-cols-[minmax(0,1fr)_auto] md:gap-[var(--space-6)]">
+      <div className="mt-24 grid items-start gap-12 md:grid-cols-[minmax(0,1fr)_auto] md:gap-40">
         <div>
-          <dl className="m-0 flex flex-col gap-[var(--space-3)]">
+          <dl className="m-0 flex flex-col gap-6">
             <Line
               edge="top"
               index={0}
-              className="flex flex-col gap-[var(--space-1)] border-t pt-[var(--space-2)]"
+              className="flex flex-col gap-2 border-t pt-4"
             >
               <dt className="ui-label">
                 <TextReveal as="span" split="words">
@@ -62,7 +62,7 @@ export default function ContactCta() {
             <Line
               edge="top"
               index={1}
-              className="flex flex-col gap-[var(--space-1)] border-t pt-[var(--space-2)]"
+              className="flex flex-col gap-2 border-t pt-4"
             >
               <dt className="ui-label">
                 <TextReveal as="span" split="words">

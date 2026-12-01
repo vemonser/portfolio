@@ -15,7 +15,7 @@ import { copy } from "@/content/copy";
  */
 export default function PortraitFigure() {
   return (
-    <figure className="m-0 mb-[var(--space-4)]">
+    <figure className="m-0 mb-12">
       <ImageReveal
         threshold={0.65}
         frameClassName="aspect-square w-full border border-[var(--line-hairline)]"

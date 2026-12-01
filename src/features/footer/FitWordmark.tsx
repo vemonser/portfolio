@@ -52,7 +52,7 @@ export default function FitWordmark({ children }: { children: string }) {
   }, []);
 
   return (
-    <Line as="div" edge="top" className="border-t mt-[var(--space-6)] pt-[var(--space-3)]">
+    <Line as="div" edge="top" className="border-t mt-40 pt-6">
       <p ref={ref} className="footer-wordmark m-0">
         {children}
       </p>

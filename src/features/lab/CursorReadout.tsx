@@ -78,7 +78,7 @@ export default function CursorReadout() {
   };
 
   return (
-    <aside className="fixed right-[var(--space-3)] top-[7rem] z-[70] grid max-h-[calc(100dvh-2rem)] w-[min(20rem,calc(100vw-2rem))] gap-3 overflow-auto border border-[var(--line-hairline)] bg-black/85 p-4 font-label text-t-12 uppercase tracking-[var(--track)] text-warm backdrop-blur-md">
+    <aside className="fixed end-6 top-[7rem] z-[70] grid max-h-[calc(100dvh-2rem)] w-[min(20rem,calc(100vw-2rem))] gap-3 overflow-auto border border-[var(--line-hairline)] bg-black/85 p-4 font-label text-t-12 uppercase tracking-[var(--track)] text-warm backdrop-blur-md">
       <p className="m-0 flex items-baseline justify-between gap-6">
         <span>Role</span>
         <strong className="font-normal text-lime">{state}</strong>

@@ -22,21 +22,21 @@ export default function SelectedWork() {
       data-section="selected-work"
       className="page-shell section-pad"
     >
-      <Line edge="top" className="border-t pt-[var(--space-2)]">
+      <Line edge="top" className="border-t pt-4">
         <ChapterLabel index={1}>{copy.nav.work}</ChapterLabel>
 
-        <div className="mt-[var(--space-4)]">
+        <div className="mt-12">
           <TextReveal id="selected-work-title" as="h2" className={displayTitle}>
             {copy.workSection.label}
           </TextReveal>
         </div>
       </Line>
 
-      <div className="mt-[var(--space-7)]">
+      <div className="mt-24">
         <ProjectIndex projects={projects} variant="home" />
       </div>
 
-      <Line edge="top" className="mt-[var(--space-7)] flex justify-end border-t pt-[var(--space-4)]">
+      <Line edge="top" className="mt-24 flex justify-end border-t pt-12">
         <LinkLine
           href="/work"
           className="inline-flex min-h-11 items-center gap-2 text-lede"

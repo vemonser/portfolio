@@ -32,14 +32,14 @@ export default function NotFound() {
       <NotFoundMark />
 
       <PageTitle>
-        <TextReveal as="h1" className={`${displayTitle} mt-[var(--space-2)]`}>
+        <TextReveal as="h1" className={`${displayTitle} mt-4`}>
           404
         </TextReveal>
       </PageTitle>
 
       <TextReveal
         as="p"
-        className="m-0 mt-[var(--space-3)] max-w-[42ch] text-lede leading-[1.7] text-fg-muted"
+        className="m-0 mt-6 max-w-[42ch] text-lede leading-[1.7] text-fg-muted"
       >
         This page doesn&apos;t exist. The work and the writing are both still
         here.
@@ -48,7 +48,7 @@ export default function NotFound() {
       <Line
         as="ul"
         edge="top"
-        className="m-0 mt-[var(--space-6)] flex list-none flex-wrap justify-center gap-x-[var(--space-4)] gap-y-[var(--space-2)] border-t p-0 pt-[var(--space-3)]"
+        className="m-0 mt-40 flex list-none flex-wrap justify-center gap-x-12 gap-y-4 border-t p-0 pt-6"
       >
         {exits.map((exit) => (
           <li key={exit.href}>

@@ -32,7 +32,7 @@ export default function ContactPage() {
         <ChapterLabel index={3}>{contact.label}</ChapterLabel>
 
         <PageTitle>
-          <TextReveal as="h1" className={`${displayStatement} mt-[var(--space-3)]`}>
+          <TextReveal as="h1" className={`${displayStatement} mt-6`}>
             {contact.title}
           </TextReveal>
         </PageTitle>
@@ -40,16 +40,16 @@ export default function ContactPage() {
         <TextReveal
           as="p"
           delay={220}
-          className={`${bodyMeasure} mt-[var(--space-3)] text-balance text-lede`}
+          className={`${bodyMeasure} mt-6 text-balance text-lede`}
         >
           {contact.lede}
         </TextReveal>
       </div>
 
-      <div className="grid-12 mt-[var(--space-5)] items-start">
+      <div className="grid-12 mt-24 items-start">
         <div className="lg:col-span-4">
-          <dl className="m-0 flex flex-col gap-[var(--space-4)]">
-            <Line edge="top" className="flex flex-col gap-[var(--space-1)] border-t pt-[var(--space-2)]">
+          <dl className="m-0 flex flex-col gap-12">
+            <Line edge="top" className="flex flex-col gap-2 border-t pt-4">
               <dt className="ui-label">
                 <TextReveal as="span" split="words">{contact.emailLabel}</TextReveal>
               </dt>
@@ -64,7 +64,7 @@ export default function ContactPage() {
               </dd>
             </Line>
 
-            <Line edge="top" className="flex flex-col gap-[var(--space-1)] border-t pt-[var(--space-2)]">
+            <Line edge="top" className="flex flex-col gap-2 border-t pt-4">
               <dt className="ui-label">
                 <TextReveal as="span" split="words">{contact.phoneLabel}</TextReveal>
               </dt>

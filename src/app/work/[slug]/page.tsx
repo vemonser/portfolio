@@ -75,12 +75,12 @@ export default async function ProjectPage({ params }: Props) {
           <ChapterLabel>{copy.project.caseStudy}</ChapterLabel>
 
           <PageTitle>
-            <TextReveal as="h1" className={`${displayTitle} mt-[var(--space-2)] uppercase`}>
+            <TextReveal as="h1" className={`${displayTitle} mt-4 uppercase`}>
               {project.title}
             </TextReveal>
           </PageTitle>
 
-          <TextReveal as="p" cursor="emphasis" className="m-0 mt-[var(--space-3)] max-w-[44ch] text-lede leading-[1.6] text-warm">
+          <TextReveal as="p" cursor="emphasis" className="m-0 mt-6 max-w-[44ch] text-lede leading-[1.6] text-warm">
             {project.tagline}
           </TextReveal>
 
@@ -89,9 +89,9 @@ export default async function ProjectPage({ params }: Props) {
           <Line
             as="dl"
             edge="y"
-            className="mt-[var(--space-5)] grid grid-cols-2 gap-x-[var(--space-3)] gap-y-[var(--space-4)] border-y py-[var(--space-3)] md:grid-cols-4"
+            className="mt-24 grid grid-cols-2 gap-x-6 gap-y-12 border-y py-6 md:grid-cols-4"
           >
-            <div className="flex flex-col gap-[var(--space-1)]">
+            <div className="flex flex-col gap-2">
               <dt className="ui-label">
                 <TextReveal as="span" split="words">{copy.project.role}</TextReveal>
               </dt>
@@ -99,7 +99,7 @@ export default async function ProjectPage({ params }: Props) {
                 <TextReveal as="span" split="words">{project.role}</TextReveal>
               </dd>
             </div>
-            <div className="flex flex-col gap-[var(--space-1)]">
+            <div className="flex flex-col gap-2">
               <dt className="ui-label">
                 <TextReveal as="span" split="words">{copy.project.year}</TextReveal>
               </dt>
@@ -107,7 +107,7 @@ export default async function ProjectPage({ params }: Props) {
                 <TextReveal as="span" split="words">{yearLabel}</TextReveal>
               </dd>
             </div>
-            <div className="flex flex-col gap-[var(--space-1)]">
+            <div className="flex flex-col gap-2">
               <dt className="ui-label">
                 <TextReveal as="span" split="words">{copy.project.stack}</TextReveal>
               </dt>
@@ -117,7 +117,7 @@ export default async function ProjectPage({ params }: Props) {
                 </TextReveal>
               </dd>
             </div>
-            <div className="flex flex-col gap-[var(--space-1)]">
+            <div className="flex flex-col gap-2">
               <dt className="ui-label">
                 <TextReveal as="span" split="words">Link</TextReveal>
               </dt>
@@ -126,7 +126,7 @@ export default async function ProjectPage({ params }: Props) {
                   <LinkLine
                     href={project.url}
                     external
-                    className="inline-flex  items-center gap-[var(--space-1)]"
+                    className="inline-flex  items-center gap-2"
                   >
                     <TextReveal as="span" split="words">
                       {copy.project.visit}
@@ -146,7 +146,7 @@ export default async function ProjectPage({ params }: Props) {
           blocks={project.blocks}
           title={project.title}
           url={project.url}
-          className="mt-[var(--space-6)]"
+          className="mt-40"
         />
 
         {/*
@@ -155,7 +155,7 @@ export default async function ProjectPage({ params }: Props) {
           audit found.
         */}
         {project.url ? (
-          <Line edge="top" className="mt-[var(--space-7)] flex justify-end border-t pt-[var(--space-3)]">
+          <Line edge="top" className="mt-24 flex justify-end border-t pt-6">
             <LinkLine
               href={project.url}
               external
@@ -172,7 +172,7 @@ export default async function ProjectPage({ params }: Props) {
         ) : null}
       </article>
 
-      <div className="mt-[var(--space-7)]">
+      <div className="mt-24">
         <NextProject project={next} label={copy.project.next} />
       </div>
     </PageFrame>

@@ -29,7 +29,7 @@ export default function StatusMessage({ kind, children }: Props) {
       lineColor={lineColor}
       lineWidth="2px"
       data-form-status={kind}
-      className={`m-0 flex flex-wrap border-s-2 items-baseline gap-x-[var(--space-1)] gap-y-[var(--space-1)] ps-[var(--space-2)] text-t-16 leading-[1.65] ${
+      className={`m-0 flex flex-wrap border-s-2 items-baseline gap-x-2 gap-y-2 ps-4 text-t-16 leading-[1.65] ${
         error ? "text-bone" : "text-fg"
       }`}
     >

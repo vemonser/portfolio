@@ -23,7 +23,7 @@ type Props = {
 };
 
 const controlClasses =
-  "w-full rounded-none border-0 bg-transparent px-2 py-[var(--space-1)] font-body text-t-20 leading-[1.4] text-bone";
+  "w-full rounded-none border-0 bg-transparent px-2 py-2 font-body text-t-20 leading-[1.4] text-bone";
 
 /**
  * Contact form. Values are controlled, so an invalid submission keeps every
@@ -62,7 +62,7 @@ export default function ContactForm({
       data-contact-form
       data-contact-endpoint={endpoint}
       aria-busy={submitting || undefined}
-      className="grid w-full gap-[var(--space-3)]"
+      className="grid w-full gap-6"
       onSubmit={submit}
       noValidate
     >

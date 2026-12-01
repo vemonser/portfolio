@@ -39,9 +39,9 @@ export default function PostIndex({ posts, empty }: Props) {
           <Line
             edge="bottom"
             index={index}
-            className="group relative grid gap-[var(--space-2)] border-b py-[var(--space-4)] md:grid-cols-[7rem_minmax(0,1fr)] md:gap-x-[var(--space-5)]"
+            className="group relative grid gap-4 border-b py-12 md:grid-cols-[7rem_minmax(0,1fr)] md:gap-x-24"
           >
-            <div className="flex items-baseline gap-[var(--space-2)] font-label text-t-14 uppercase tracking-[var(--track)] text-warm md:flex-col md:items-start">
+            <div className="flex items-baseline gap-4 font-label text-t-14 uppercase tracking-[var(--track)] text-warm md:flex-col md:items-start">
               <span className="text-warm">
                 {formatNumber(index + 1, { pad: 2 })}
               </span>

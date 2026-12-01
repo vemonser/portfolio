@@ -27,6 +27,12 @@ const SRC = join(ROOT, "src");
 /** `[...]` with a raw px/rem literal inside, e.g. `h-[11px]`, `top-[1.95rem]`. */
 const RAW_LENGTH = /\[[^\]]*\b\d+(?:\.\d+)?(?:px|rem)\b[^\]]*\]/g;
 
+/**
+ * `[var(--space-*)]` — the spacing scale written as an arbitrary value instead
+ * of a Tailwind step. `--space-4` is `12`, `--space-5` is `24`, and so on.
+ */
+const SPACE_VAR = /\[var\(--space-[0-8]\)\]/g;
+
 function walk(dir) {
   const out = [];
   for (const entry of readdirSync(dir)) {
@@ -53,6 +59,9 @@ for (const file of walk(SRC)) {
       if (allowed.has(`${rel}::${value}`)) continue;
       violations.push({ file: rel, line: index + 1, value });
     }
+    for (const match of line.matchAll(SPACE_VAR)) {
+      violations.push({ file: rel, line: index + 1, value: match[0] });
+    }
   });
 }
 
@@ -70,8 +79,9 @@ for (const { file, line, value } of violations) {
 }
 
 console.error(
-  "\nUse a token (var(--space-*), var(--text-*), var(--size-*)), a percentage," +
-    "\nor add an entry with a reason to scripts/token-allowlist.mjs.",
+  "\nUse a token (var(--text-*), var(--size-*)), a Tailwind step (mt-12," +
+    " gap-4, px-6), a percentage, or add an entry with a reason to" +
+    "\nscripts/token-allowlist.mjs.",
 );
 console.error("See docs/styling.md for the contract.");
 

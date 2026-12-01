@@ -150,7 +150,7 @@ export default function TimelineList({ items }: Props) {
   return (
     <ol
       ref={listRef}
-      className="relative m-0 mt-[var(--space-4)] grid list-none gap-0 p-0 md:mt-[var(--space-5)]"
+      className="relative m-0 mt-12 grid list-none gap-0 p-0 md:mt-24"
     >
       {/*
         The rail. The outer span is the track and owns the centring; the inner
@@ -175,7 +175,7 @@ export default function TimelineList({ items }: Props) {
         return (
           <li
             key={`${item.kind}-${item.title}-${index}`}
-            className="grid gap-[var(--space-1)] border-t py-[var(--space-4)] first:border-t-0 md:grid-cols-[minmax(0,1fr)_1.5rem_minmax(0,1fr)] md:items-start md:gap-[var(--space-3)] md:border-t-0 md:py-[var(--space-5)]"
+            className="grid gap-2 border-t py-12 first:border-t-0 md:grid-cols-[minmax(0,1fr)_1.5rem_minmax(0,1fr)] md:items-start md:gap-6 md:border-t-0 md:py-24"
           >
             <span
               data-timeline-year=""
@@ -197,7 +197,7 @@ export default function TimelineList({ items }: Props) {
             />
 
             <div
-              className={`flex flex-col gap-[var(--space-1)] ${
+              className={`flex flex-col gap-2 ${
                 yearFirst
                   ? "md:col-start-3 md:row-start-1"
                   : "md:col-start-1 md:row-start-1 md:items-end md:text-end"
@@ -220,7 +220,7 @@ export default function TimelineList({ items }: Props) {
               {item.image ? (
                 <ImageReveal
                   threshold={0.65}
-                  className="mt-[var(--space-1)]"
+                  className="mt-2"
                   frameClassName="aspect-[16/10] w-full border border-[var(--line-hairline)]"
                 >
                   <Image
@@ -237,7 +237,7 @@ export default function TimelineList({ items }: Props) {
                 <LinkLine
                   href={item.href}
                   ariaLabel={`${item.title} case study`}
-                  className="mt-[var(--space-1)] inline-flex min-h-11 items-center text-t-16"
+                  className="mt-2 inline-flex min-h-11 items-center text-t-16"
                 >
                   View case study
                 </LinkLine>

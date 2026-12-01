@@ -149,6 +149,11 @@ html.lenis body {
   --size-dot: 6px;
   --size-node: 11px;
 
+  /* transform-origin has no logical keywords, so the direction flips these.
+     Adding a language is setting `dir="rtl"` — nothing else changes. */
+  --origin-start: left;
+  --origin-end: right;
+
   /*
    * The one spacing scale: 8 / 16 / 24 / 48 / 96 / 160.
    * Legacy step names stay as aliases so existing components keep their
@@ -203,6 +208,13 @@ html.lenis body {
   --focus-ring: 2px solid var(--color-lime);
   --focus-offset: 3px;
   --focus-radius: 2px;
+}
+
+/* The origin flips with the document direction. `transform-origin` accepts no
+   logical keywords, so this is the one place a second language needs a rule. */
+[dir="rtl"] {
+  --origin-start: right;
+  --origin-end: left;
 }
 
 @media (min-width: 768px) {
@@ -272,6 +284,47 @@ html.lenis body {
   transform: translateY(calc(-100% - var(--space-3)));
 }
 
+@utility ui-label {
+  font-family: var(--font-label);
+  font-size: var(--text-label);
+  line-height: 1.45;
+  letter-spacing: var(--track);
+  text-transform: uppercase;
+  color: var(--color-warm);
+}
+
+@utility page-shell {
+  inline-size: 100%;
+  padding-inline: var(--gutter);
+}
+
+@utility grid-12 {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--space-3);
+  row-gap: var(--space-4);
+
+  & > * {
+    min-inline-size: 0;
+  }
+
+  @media (max-width: 1023px) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@utility section-pad {
+  padding-block: var(--section-pad);
+
+  @media (min-width: 768px) {
+    padding-top: 10rem;
+  }
+
+  @media (max-width: 767px) {
+    padding-top: 7.5rem;
+  }
+}
+
 @layer components {
 
 /*
@@ -287,14 +340,7 @@ html.lenis body {
  * ---------------------------------------------------------------------------
  */
 
-.ui-label {
-  font-family: var(--font-label);
-  font-size: var(--text-label);
-  line-height: 1.45;
-  letter-spacing: var(--track);
-  text-transform: uppercase;
-  color: var(--color-warm);
-}
+
 
 @media (max-width: 639px) {
   .contact-cta__value {
@@ -393,7 +439,7 @@ html.lenis body {
   height: 1px;
   background: currentColor;
   transform: scaleX(0);
-  transform-origin: right;
+  transform-origin: var(--origin-end);
   transition: transform 0.55s cubic-bezier(0.7, 0, 0.2, 1);
   /* Keep the 1px line on its own composited layer so it snaps to whole
      pixels instead of being antialiased across two at a fractional y. */
@@ -403,7 +449,7 @@ html.lenis body {
 .link-line:hover::after,
 .link-line:focus-visible::after {
   transform: scaleX(1);
-  transform-origin: left;
+  transform-origin: var(--origin-start);
 }
 
 .link-line:hover,
@@ -560,49 +606,17 @@ html[data-js="false"] [data-media] {
  * One grid for every route. Sections never invent a margin: they take the
  * gutter, and multi-column content takes the same twelve tracks.
  */
-.page-shell {
-  inline-size: 100%;
-  padding-inline: var(--gutter);
-}
 
-.grid-12 {
-  display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  column-gap: var(--space-3);
-  row-gap: var(--space-4);
-}
 
-.grid-12 > * {
-  min-inline-size: 0;
-}
 
-.section-pad {
-  padding-block: var(--section-pad);
-}
+
+
 
 /*
  * The header is absolute and overlays the top of the page, so the first label
  * needs its own clearance. The bottom keeps the 96px rhythm; only the top is
  * lifted clear of the header.
  */
-@media (min-width: 768px) {
-  .section-pad {
-    padding-top: 10rem;
-  }
-}
-
-@media (max-width: 767px) {
-  .section-pad {
-    padding-top: 7.5rem;
-  }
-}
-
-@media (max-width: 1023px) {
-  .grid-12 {
-    grid-template-columns: minmax(0, 1fr);
-  }
-}
-
 @media (min-width: 768px) {
   .project-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -666,7 +680,7 @@ html[data-js="false"] [data-media] {
 .group:hover .project-card__title::after,
 .group:focus-visible .project-card__title::after {
   transform: scaleX(1);
-  transform-origin: left;
+  transform-origin: var(--origin-start);
 }
 
 .chapter-open {
@@ -700,7 +714,7 @@ html[data-js="false"] [data-media] {
   block-size: 1px;
   background: var(--line-hairline);
   transform: scaleX(0);
-  transform-origin: left center;
+  transform-origin: var(--origin-start) center;
   will-change: transform;
 }
 

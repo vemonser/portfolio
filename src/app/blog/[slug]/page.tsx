@@ -68,7 +68,7 @@ export default async function BlogPostPage({ params }: Props) {
           }}
         />
         <div className="chapter-open">
-          <div className="flex flex-col gap-[var(--space-3)]">
+          <div className="flex flex-col gap-6">
             <ChapterLabel index={2}>{copy.blogPage.label}</ChapterLabel>
 
             <PageTitle>
@@ -95,11 +95,11 @@ export default async function BlogPostPage({ params }: Props) {
           </div>
         </div>
 
-        <Prose className="mt-[var(--space-5)]">
+        <Prose className="mt-24">
           <Content />
         </Prose>
 
-        <Line edge="top" className="mt-[var(--space-4)] border-t pt-[var(--space-3)]">
+        <Line edge="top" className="mt-12 border-t pt-6">
           <LinkLine
             href="/blog"
             className="inline-flex min-h-11 items-center"

@@ -35,12 +35,12 @@ export default function SiteFooter({
   wordmark,
 }: Props) {
   return (
-    <Line as="footer" edge="top" className="footer page-shell border-t pb-[var(--space-4)] pt-[var(--space-5)]">
-      <div className="grid gap-[var(--space-4)] md:grid-cols-3 md:items-start md:gap-[var(--space-6)]">
+    <Line as="footer" edge="top" className="footer page-shell border-t pb-12 pt-24">
+      <div className="grid gap-12 md:grid-cols-3 md:items-start md:gap-40">
         <nav aria-label={labels.navigation} className="min-w-0">
           <p className="ui-label m-0">{labels.navigation}</p>
 
-          <ul className="m-0 mt-[var(--space-2)] -ms-2 flex list-none flex-wrap gap-x-[var(--space-2)] gap-y-0 p-0">
+          <ul className="m-0 mt-4 -ms-2 flex list-none flex-wrap gap-x-4 gap-y-0 p-0">
             {links.map((link) => (
               <li key={link.key} className="flex">
                 <LinkLine
@@ -58,7 +58,7 @@ export default function SiteFooter({
           <nav aria-label={labels.socials} className="min-w-0">
             <p className="ui-label m-0">{labels.socials}</p>
 
-            <ul className="m-0 mt-[var(--space-2)] -ms-2 flex list-none flex-wrap gap-x-[var(--space-2)] gap-y-0 p-0">
+            <ul className="m-0 mt-4 -ms-2 flex list-none flex-wrap gap-x-4 gap-y-0 p-0">
               {socials.map((social) => (
                 <li key={social.key} className="flex">
                   <LinkLine
@@ -75,17 +75,17 @@ export default function SiteFooter({
         ) : (
           <div className="min-w-0">
             <p className="ui-label m-0">{labels.socials}</p>
-            <p className="m-0 mt-[var(--space-2)] flex min-h-11 items-center text-small text-warm">
+            <p className="m-0 mt-4 flex min-h-11 items-center text-small text-warm">
               —
             </p>
           </div>
         )}
 
-        <div className="flex flex-col gap-[var(--space-1)] md:items-end md:text-end">
+        <div className="flex flex-col gap-2 md:items-end md:text-end">
           <p className="ui-label m-0">{labels.edition}</p>
           {/* <p
             data-clock
-            className="ui-label m-0 inline-flex gap-[var(--space-1)] whitespace-nowrap"
+            className="ui-label m-0 inline-flex gap-2 whitespace-nowrap"
           >
             {labels.localTime} <LocalTime />
           </p> */}

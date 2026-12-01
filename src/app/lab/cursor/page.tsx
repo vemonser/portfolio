@@ -14,13 +14,13 @@ export default function CursorLabPage() {
       <main id="main-content" tabIndex={-1}>
         <Hero />
 
-        <section className="border-t border-[var(--line-hairline)] px-[var(--inset-edge)] py-[var(--space-8)]">
+        <section className="border-t border-[var(--line-hairline)] px-[var(--inset-edge)] py-40">
           <p className="ui-label m-0">01 / Project card — view</p>
 
           <a
             href="#cursor-controls"
             data-cursor="view"
-            className="group relative mt-[var(--space-4)] block overflow-hidden bg-ink no-underline"
+            className="group relative mt-12 block overflow-hidden bg-ink no-underline"
           >
             <img
               src="/work/anom-creative/hero.webp"
@@ -29,18 +29,18 @@ export default function CursorLabPage() {
               height={900}
               className="block aspect-[16/10] w-full object-cover object-top"
             />
-            <span className="absolute bottom-4 left-4 inline-flex items-center gap-2 bg-lime px-3 py-2 font-label text-t-12 uppercase tracking-[var(--track)] text-ink">
+            <span className="absolute bottom-4 start-4 inline-flex items-center gap-2 bg-lime px-3 py-2 font-label text-t-12 uppercase tracking-[var(--track)] text-ink">
               View project
             </span>
           </a>
         </section>
 
-        <section className="border-t border-[var(--line-hairline)] px-[var(--inset-edge)] py-[var(--space-8)]">
+        <section className="border-t border-[var(--line-hairline)] px-[var(--inset-edge)] py-40">
           <p className="ui-label m-0">02 / Light capture — contrast</p>
 
           <div
             data-cursor="view"
-            className="group relative mt-[var(--space-4)] block overflow-hidden bg-bone"
+            className="group relative mt-12 block overflow-hidden bg-bone"
           >
             <img
               src="/work/fambam/hero.webp"
@@ -49,18 +49,18 @@ export default function CursorLabPage() {
               height={900}
               className="block aspect-[16/10] w-full object-cover object-top"
             />
-            <span className="absolute bottom-4 left-4 inline-flex items-center gap-2 bg-ink px-3 py-2 font-label text-t-12 uppercase tracking-[var(--track)] text-bone">
+            <span className="absolute bottom-4 start-4 inline-flex items-center gap-2 bg-ink px-3 py-2 font-label text-t-12 uppercase tracking-[var(--track)] text-bone">
               View project
             </span>
           </div>
         </section>
 
-        <section className="border-t border-[var(--line-hairline)] px-[var(--inset-edge)] py-[var(--space-8)]">
+        <section className="border-t border-[var(--line-hairline)] px-[var(--inset-edge)] py-40">
           <p className="ui-label m-0">03 / Video — play</p>
 
           <div
             data-cursor="play"
-            className="relative mt-[var(--space-4)] overflow-hidden bg-ink"
+            className="relative mt-12 overflow-hidden bg-ink"
           >
             <img
               src="/work/anom-creative/mid-1.webp"
@@ -79,12 +79,12 @@ export default function CursorLabPage() {
 
         <section
           id="cursor-controls"
-          className="border-t border-[var(--line-hairline)] px-[var(--inset-edge)] py-[var(--space-8)]"
+          className="border-t border-[var(--line-hairline)] px-[var(--inset-edge)] py-40"
         >
           <p className="ui-label m-0">04 / Controls and text</p>
 
-          <div className="mt-[var(--space-4)] grid gap-[var(--space-6)] md:grid-cols-2">
-            <div className="grid content-start gap-[var(--space-3)]">
+          <div className="mt-12 grid gap-40 md:grid-cols-2">
+            <div className="grid content-start gap-6">
               <a href="#cursor-controls" className="link-line w-fit text-t-16">
                 A normal link
               </a>
@@ -127,7 +127,7 @@ export default function CursorLabPage() {
               </label>
             </div>
 
-            <div className="grid content-start gap-[var(--space-3)]">
+            <div className="grid content-start gap-6">
               <label className="grid gap-2">
                 <span className="ui-label">Name</span>
                 <input
@@ -156,7 +156,7 @@ export default function CursorLabPage() {
             </div>
           </div>
 
-          <p data-cursor="emphasis" className="mt-[var(--space-6)] max-w-[var(--measure-body)] text-t-14 uppercase tracking-[var(--track)] text-fg-subtle">
+          <p data-cursor="emphasis" className="mt-40 max-w-[var(--measure-body)] text-t-14 uppercase tracking-[var(--track)] text-fg-subtle">
             Move through every block: the role readout follows. Keyboard focus
             rings are untouched; the custom cursor is aria-hidden and never
             receives a pointer.

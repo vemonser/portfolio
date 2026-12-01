@@ -314,10 +314,10 @@ export default function MenuOverlay({
           {socials.length > 0 ? (
             <nav
               aria-label={labels.socials}
-              className="flex flex-col gap-[var(--space-2)]"
+              className="flex flex-col gap-4"
             >
               <p className="ui-label m-0">{labels.socials}</p>
-              <ul className="m-0 flex list-none flex-wrap gap-x-[var(--space-4)] gap-y-0 p-0">
+              <ul className="m-0 flex list-none flex-wrap gap-x-12 gap-y-0 p-0">
                 {socials.map((social) => (
                   <li key={social.key} className="flex">
                     <LinkLine

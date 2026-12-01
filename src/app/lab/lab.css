@@ -84,7 +84,7 @@ body:has(.lab-stage) nextjs-portal {
 .lab-badge {
   position: fixed;
   top: var(--space-3);
-  left: var(--space-3);
+  inset-inline-start: var(--space-3);
   z-index: 60;
   display: grid;
   gap: 0.35rem;
@@ -109,7 +109,7 @@ body:has(.lab-stage) nextjs-portal {
 .lab-metrics {
   position: fixed;
   top: var(--space-3);
-  right: var(--space-3);
+  inset-inline-end: var(--space-3);
   z-index: 60;
   margin: 0;
   font-family: var(--font-label);
@@ -117,7 +117,7 @@ body:has(.lab-stage) nextjs-portal {
   letter-spacing: var(--track);
   text-transform: uppercase;
   color: var(--color-warm);
-  text-align: right;
+  text-align: end;
   pointer-events: none;
   white-space: pre;
 }
@@ -125,7 +125,7 @@ body:has(.lab-stage) nextjs-portal {
 .lab-panel {
   position: fixed;
   top: 5.6rem;
-  left: var(--space-3);
+  inset-inline-start: var(--space-3);
   z-index: 60;
   display: grid;
   gap: 0.85rem;
@@ -172,7 +172,7 @@ body:has(.lab-stage) nextjs-portal {
 }
 
 .lab-row output {
-  text-align: right;
+  text-align: end;
   color: var(--color-bone);
   font-variant-numeric: tabular-nums;
 }

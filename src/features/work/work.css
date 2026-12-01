@@ -23,7 +23,7 @@
   block-size: 1px;
   background: currentColor;
   transform: scaleX(0);
-  transform-origin: right;
+  transform-origin: var(--origin-end);
   transition: transform var(--dur-slow) var(--ease-editorial);
 }
 
@@ -271,13 +271,13 @@
   block-size: 1px;
   background: var(--color-lime);
   transform: scaleX(0);
-  transform-origin: left;
+  transform-origin: var(--origin-start);
   transition: transform var(--dur-slow) var(--ease-editorial);
 }
 
 .next-project:hover::after,
 .next-project:focus-visible::after {
   transform: scaleX(1);
-  transform-origin: right;
+  transform-origin: var(--origin-end);
 }
 }

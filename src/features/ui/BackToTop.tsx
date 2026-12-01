@@ -53,7 +53,7 @@ export default function BackToTop({ inline = false }: { inline?: boolean }) {
       <button
         type="button"
         onClick={toTop}
-        className="inline-flex min-h-11 items-center gap-[var(--space-1)] text-t-16 text-fg-muted transition-colors hover:text-lime"
+        className="inline-flex min-h-11 items-center gap-2 text-t-16 text-fg-muted transition-colors hover:text-lime"
       >
         Back to top <span aria-hidden="true">↑</span>
       </button>

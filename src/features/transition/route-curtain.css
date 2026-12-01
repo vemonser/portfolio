@@ -34,7 +34,7 @@
 
 .route-curtain__label-box {
   position: absolute;
-  left: clamp(1.25rem, 4vw, 4rem);
+  inset-inline-start: clamp(1.25rem, 4vw, 4rem);
   bottom: clamp(1.25rem, 4vw, 4rem);
   overflow: hidden;
   pointer-events: none;

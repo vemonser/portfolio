@@ -31,14 +31,14 @@ export default function BrowserFrame({
         className ? ` ${className}` : ""
       }`}
     >
-      <div className="flex h-7 items-center gap-[var(--space-2)] border-b border-[var(--line-hairline)] px-[var(--space-2)] md:h-8 md:px-[var(--space-3)]">
+      <div className="flex h-7 items-center gap-4 border-b border-[var(--line-hairline)] px-4 md:h-8 md:px-6">
         <span aria-hidden="true" className="flex shrink-0 gap-1.5">
           <span className="h-1.5 w-1.5 rounded-full bg-bone/15" />
           <span className="h-1.5 w-1.5 rounded-full bg-bone/15" />
           <span className="h-1.5 w-1.5 rounded-full bg-bone/15" />
         </span>
         <span
-          className="browser-frame__address mx-auto max-w-[55%] truncate rounded-full bg-bone/5 px-[var(--space-2)] py-[0.16rem] font-label text-t-12 tracking-[var(--track-compact)] text-warm"
+          className="browser-frame__address mx-auto max-w-[55%] truncate rounded-full bg-bone/5 px-4 py-[0.16rem] font-label text-t-12 tracking-[var(--track-compact)] text-warm"
           dir="ltr"
         >
           {address}

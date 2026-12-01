@@ -98,7 +98,7 @@
   height: 1px;
   background: var(--line-hairline);
   transform: scaleX(0);
-  transform-origin: left;
+  transform-origin: var(--origin-start);
   animation: title-rule 850ms var(--ease-editorial) both;
 }
 
@@ -232,7 +232,7 @@
   height: 1px;
   background: var(--line-hairline);
   transform: scaleX(0);
-  transform-origin: left;
+  transform-origin: var(--origin-start);
   animation: title-rule 900ms var(--ease-editorial) 360ms both;
 }
 

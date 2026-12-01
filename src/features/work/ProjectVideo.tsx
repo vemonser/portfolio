@@ -108,7 +108,7 @@ export default function ProjectVideo({
         type="button"
         onClick={toggle}
         aria-controls={videoId}
-        className="absolute bottom-3 right-3 z-10 inline-flex min-h-11 items-center border bg-black/70 px-3 py-2 font-label text-t-12 uppercase tracking-[var(--track)] text-bone backdrop-blur-md transition-colors duration-200 hover:text-lime line-hover-lime"
+        className="absolute bottom-3 end-3 z-10 inline-flex min-h-11 items-center border bg-black/70 px-3 py-2 font-label text-t-12 uppercase tracking-[var(--track)] text-bone backdrop-blur-md transition-colors duration-200 hover:text-lime line-hover-lime"
       >
         {playing ? "Pause recording" : "Play recording"}
       </Line>

@@ -34,7 +34,7 @@ function Caption({ children }: { children?: string }) {
   if (!children) return null;
 
   return (
-    <figcaption className="mt-[var(--space-1)] max-w-[60ch] text-small leading-[1.6] text-warm">
+    <figcaption className="mt-2 max-w-[60ch] text-small leading-[1.6] text-warm">
       <TextReveal as="span" className="block">
         {children}
       </TextReveal>

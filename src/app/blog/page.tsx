@@ -27,20 +27,20 @@ export default function BlogPage() {
         <ChapterLabel index={2}>{copy.blogPage.label}</ChapterLabel>
 
         <PageTitle>
-          <TextReveal as="h1" className={`${displayTitle} mt-[var(--space-3)]`}>
+          <TextReveal as="h1" className={`${displayTitle} mt-6`}>
             {copy.blogPage.title}
           </TextReveal>
         </PageTitle>
 
         <TextReveal
           as="p"
-          className={`${bodyMeasure} mt-[var(--space-3)] text-lede`}
+          className={`${bodyMeasure} mt-6 text-lede`}
         >
           {copy.blogPage.lede}
         </TextReveal>
       </div>
 
-      <div className="mt-[var(--space-7)]">
+      <div className="mt-24">
         <PostIndex posts={posts} empty={copy.blogPage.empty} />
       </div>
     </PageFrame>

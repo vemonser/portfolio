@@ -16,11 +16,11 @@ export default function IntroSection() {
       data-section="intro"
       className="page-shell section-pad"
     >
-      <Line edge="top" className="border-t pt-[var(--space-2)]">
+      <Line edge="top" className="border-t pt-4">
         <ChapterLabel index={0}>{copy.intro.label}</ChapterLabel>
       </Line>
 
-      <div className="grid-12 mt-[var(--space-5)] items-start">
+      <div className="grid-12 mt-24 items-start">
         <div className="lg:col-span-8">
           <TextReveal
             id="intro-title"

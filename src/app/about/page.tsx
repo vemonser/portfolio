@@ -36,19 +36,19 @@ export default function AboutPage() {
         <ChapterLabel index={2}>{copy.about.label}</ChapterLabel>
 
         <PageTitle>
-          <TextReveal as="h1" className={`${displayTitle} mt-[var(--space-3)]`}>
+          <TextReveal as="h1" className={`${displayTitle} mt-6`}>
             {copy.about.title}
           </TextReveal>
         </PageTitle>
 
-        <TextReveal as="p" cursor="emphasis" className="m-0 mt-[var(--space-3)] max-w-[26ch] font-display text-statement font-medium text-fg">
+        <TextReveal as="p" cursor="emphasis" className="m-0 mt-6 max-w-[26ch] font-display text-statement font-medium text-fg">
           {copy.about.lede}
         </TextReveal>
       </div>
 
-      <div className="grid-12 mt-[var(--space-6)] items-start">
+      <div className="grid-12 mt-40 items-start">
         <div className="lg:col-span-7 lg:col-start-1">
-          <div className="flex flex-col gap-[var(--space-3)]">
+          <div className="flex flex-col gap-6">
             {copy.about.paragraphs.map((paragraph, index) => (
               <TextReveal
                 key={paragraph}
@@ -68,13 +68,13 @@ export default function AboutPage() {
       as="aside"
       edge="top"
       aria-label="At a glance"
-      className="mt-[var(--space-6)] border-t"
+      className="mt-40 border-t"
     >
             <dl className="m-0 flex flex-col">
               <Line
                 edge="bottom"
                 index={0}
-                className="flex items-baseline justify-between gap-[var(--space-2)] border-b py-[var(--space-2)]"
+                className="flex items-baseline justify-between gap-4 border-b py-4"
               >
                 <dt className="ui-label m-0">
                   <TextReveal as="span" split="words">Based in</TextReveal>
@@ -87,12 +87,12 @@ export default function AboutPage() {
               <Line
                 edge="bottom"
                 index={1}
-                className="flex items-baseline justify-between gap-[var(--space-2)] border-b py-[var(--space-2)]"
+                className="flex items-baseline justify-between gap-4 border-b py-4"
               >
                 <dt className="ui-label m-0">
                   <TextReveal as="span" split="words">Status</TextReveal>
                 </dt>
-                <dd className="m-0 inline-flex items-center gap-[var(--space-1)] text-t-16">
+                <dd className="m-0 inline-flex items-center gap-2 text-t-16">
                   <span className="h-[var(--size-dot)] w-[var(--size-dot)] rounded-full bg-lime" aria-hidden="true" />
                   <TextReveal as="span" split="words">{copy.hero.available}</TextReveal>
                 </dd>
@@ -101,7 +101,7 @@ export default function AboutPage() {
               <Line
                 edge="bottom"
                 index={2}
-                className="flex items-baseline justify-between gap-[var(--space-2)] border-b py-[var(--space-2)]"
+                className="flex items-baseline justify-between gap-4 border-b py-4"
               >
                 <dt className="ui-label m-0">
                   <TextReveal as="span" split="words">Focus</TextReveal>
@@ -113,7 +113,7 @@ export default function AboutPage() {
             </dl>
 
             {cv ? (
-              <div className="mt-[var(--space-3)]">
+              <div className="mt-6">
                 <LinkLine
                   href={cv}
                   external
@@ -128,14 +128,14 @@ export default function AboutPage() {
 
         {/* The portrait is the right column's only child and sticks on desktop,
             so the facts never leave a dead area under the paragraphs. */}
-        <div className="lg:col-span-4 lg:col-start-9 lg:sticky lg:top-[var(--space-4)]">
+        <div className="lg:col-span-4 lg:col-start-9 lg:sticky lg:top-12">
           <PortraitFigure />
         </div>
       </div>
 
       <Timeline items={timelineItems} />
 
-      <div className="mt-[var(--space-8)]">
+      <div className="mt-40">
         <SkillMatrix groups={copy.about.services} label={copy.about.servicesLabel} />
       </div>
 
@@ -145,7 +145,7 @@ export default function AboutPage() {
           edge="top"
           aria-labelledby="stack-title"
           data-section="stack"
-          className="mt-[var(--space-8)] border-t pt-[var(--space-3)]"
+          className="mt-40 border-t pt-6"
         >
           <TextReveal
             id="stack-title"
@@ -155,20 +155,20 @@ export default function AboutPage() {
             Stack
           </TextReveal>
 
-          <dl className="m-0 mt-[var(--space-5)] grid gap-[var(--space-4)] sm:grid-cols-2 lg:grid-cols-4">
+          <dl className="m-0 mt-24 grid gap-12 sm:grid-cols-2 lg:grid-cols-4">
             {stack.map((group, index) => (
               <Line
                 edge="top"
                 index={index}
                 key={group.label}
-                className="border-t pt-[var(--space-2)]"
+                className="border-t pt-4"
               >
                 <dt className="ui-label m-0">
                   <TextReveal as="span" split="words">
                     {group.label}
                   </TextReveal>
                 </dt>
-                <dd className="m-0 mt-[var(--space-1)] text-t-16 leading-[1.6] text-fg">
+                <dd className="m-0 mt-2 text-t-16 leading-[1.6] text-fg">
                   <TextReveal as="span" split="lines">
                     {group.items.join(" · ")}
                   </TextReveal>

@@ -25,7 +25,7 @@ export default function ProjectCard({ project, index, href }: Props) {
   return (
     <Link
       href={href}
-      className="group flex h-full flex-col gap-[var(--space-3)]"
+      className="group flex h-full flex-col gap-6"
       data-project={project.slug}
       data-compression-target="project"
       data-cursor="view"
@@ -50,7 +50,7 @@ export default function ProjectCard({ project, index, href }: Props) {
         </Parallax>
       </ImageReveal>
 
-      <Line edge="top" className="flex flex-col gap-[var(--space-1)] border-t pt-[var(--space-2)]">
+      <Line edge="top" className="flex flex-col gap-2 border-t pt-4">
         <TextReveal
           as="span"
           split="words"

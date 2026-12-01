@@ -72,7 +72,7 @@ export default function Field({
   }, []);
 
   return (
-    <div className="flex flex-col gap-[var(--space-1)]">
+    <div className="flex flex-col gap-2">
       <label htmlFor={id} className="ui-label">
         <TextReveal as="span" split="words" delay={delay}>
           {label}

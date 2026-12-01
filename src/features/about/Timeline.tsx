@@ -22,9 +22,9 @@ export default function Timeline({ items }: Props) {
       edge="top"
       aria-labelledby="timeline-title"
       data-section="timeline"
-      className="mt-[var(--space-8)] border-t pt-[var(--space-3)]"
+      className="mt-40 border-t pt-6"
     >
-      <div className="flex flex-wrap items-baseline justify-between gap-[var(--space-3)]">
+      <div className="flex flex-wrap items-baseline justify-between gap-6">
         <TextReveal id="timeline-title" as="h2" className={displaySection}>
           Timeline
         </TextReveal>

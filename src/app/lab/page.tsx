@@ -90,21 +90,21 @@ const stillFiles: Record<keyof Stills["frames"], string> = {
 export default function LabIndexPage() {
   return (
     <PageFrame>
-      <section className="px-[var(--inset-edge)] pb-[var(--space-7)] pt-[var(--space-8)]">
+      <section className="px-[var(--inset-edge)] pb-24 pt-40">
         <p className="ui-label m-0">Phase 0 / Review build</p>
-        <h1 className="mt-[var(--space-3)] text-display-1 uppercase">
+        <h1 className="mt-6 text-display-1 uppercase">
           Six prototypes
           <br />
           and the numbers.
         </h1>
-        <p className="mt-[var(--space-4)] max-w-[var(--measure-body)] text-lede text-fg-muted">
+        <p className="mt-12 max-w-[var(--measure-body)] text-lede text-fg-muted">
           Hero C, the replacement cursor, the one-way peel, the directed-scroll
           clip, the showreel and a Remotion project film. Nothing here is wired
           into the live site. The production hero and media are untouched.
         </p>
       </section>
 
-      <section className="grid gap-[var(--space-5)] border-t border-[var(--line-hairline)] px-[var(--inset-edge)] py-[var(--space-7)] md:grid-cols-2">
+      <section className="grid gap-24 border-t border-[var(--line-hairline)] px-[var(--inset-edge)] py-24 md:grid-cols-2">
         <article>
           <p className="ui-label m-0">01 / Hero C</p>
           <h2 className="mt-2 text-display-2 uppercase">The Sheet</h2>
@@ -114,7 +114,7 @@ export default function LabIndexPage() {
             readable; the DOM h1 is mirrored into a canvas texture.
           </p>
 
-          <div className="mt-[var(--space-4)] grid grid-cols-2 gap-3">
+          <div className="mt-12 grid grid-cols-2 gap-3">
             <a href="/lab/hero-c" className="group block no-underline">
               <img
                 src="/lab/hero-c/rest-1440.webp"
@@ -136,7 +136,7 @@ export default function LabIndexPage() {
             />
           </div>
 
-          <dl className="mt-[var(--space-4)] grid grid-cols-2 gap-x-6 gap-y-2 font-label text-t-12 uppercase tracking-[var(--track)]">
+          <dl className="mt-12 grid grid-cols-2 gap-x-6 gap-y-2 font-label text-t-12 uppercase tracking-[var(--track)]">
             <dt className="text-warm">Desktop</dt>
             <dd className="m-0 text-bone">76 fps · 1440×900 · DPR 1.5</dd>
             <dt className="text-warm">Mobile</dt>
@@ -159,7 +159,7 @@ export default function LabIndexPage() {
             mount.
           </p>
 
-          <div className="mt-[var(--space-4)] grid grid-cols-3 gap-3">
+          <div className="mt-12 grid grid-cols-3 gap-3">
             {[
               ["view-dark.webp", "View"],
               ["play.webp", "Play"],
@@ -207,7 +207,7 @@ export default function LabIndexPage() {
             </figure>
           </div>
 
-          <dl className="mt-[var(--space-4)] grid grid-cols-2 gap-x-6 gap-y-2 font-label text-t-12 uppercase tracking-[var(--track)]">
+          <dl className="mt-12 grid grid-cols-2 gap-x-6 gap-y-2 font-label text-t-12 uppercase tracking-[var(--track)]">
             <dt className="text-warm">Live</dt>
             <dd className="m-0 text-bone">
               every route · refresh on scroll / resize / menu
@@ -224,7 +224,7 @@ export default function LabIndexPage() {
         </article>
       </section>
 
-      <section className="border-t border-[var(--line-hairline)] px-[var(--inset-edge)] py-[var(--space-7)]">
+      <section className="border-t border-[var(--line-hairline)] px-[var(--inset-edge)] py-24">
         <p className="ui-label m-0">03 / Hero Peel</p>
         <h2 className="mt-2 text-display-2 uppercase">The one-way sheet</h2>
         <p className="mt-3 max-w-[60ch] text-body text-fg-muted">
@@ -233,7 +233,7 @@ export default function LabIndexPage() {
           the live Hero C surface and the Anom directed-scroll clip.
         </p>
 
-        <div className="mt-[var(--space-4)] grid gap-3 md:grid-cols-2">
+        <div className="mt-12 grid gap-3 md:grid-cols-2">
           <a href="/lab/hero-peel" className="group block no-underline">
             <img
               src="/lab/peel/pre-peel-lime.webp"
@@ -275,7 +275,7 @@ export default function LabIndexPage() {
           </div>
         </div>
 
-        <dl className="mt-[var(--space-4)] grid grid-cols-2 gap-x-6 gap-y-2 font-label text-t-12 uppercase tracking-[var(--track)]">
+        <dl className="mt-12 grid grid-cols-2 gap-x-6 gap-y-2 font-label text-t-12 uppercase tracking-[var(--track)]">
           <dt className="text-warm">Mechanic</dt>
           <dd className="m-0 text-bone">one-way canvas erase · 50% release</dd>
           <dt className="text-warm">Underneath</dt>
@@ -285,7 +285,7 @@ export default function LabIndexPage() {
         </dl>
       </section>
 
-      <section className="border-t border-[var(--line-hairline)] px-[var(--inset-edge)] py-[var(--space-7)]">
+      <section className="border-t border-[var(--line-hairline)] px-[var(--inset-edge)] py-24">
         <p className="ui-label m-0">04 / Video A</p>
         <h2 className="mt-2 text-display-2 uppercase">Directed scroll</h2>
         <p className="mt-3 max-w-[60ch] text-body text-fg-muted">
@@ -295,7 +295,7 @@ export default function LabIndexPage() {
         </p>
 
         <video
-          className="mt-[var(--space-4)] block w-full max-w-[1100px] bg-black"
+          className="mt-12 block w-full max-w-[1100px] bg-black"
           controls
           playsInline
           preload="metadata"
@@ -311,7 +311,7 @@ export default function LabIndexPage() {
         </p>
       </section>
 
-      <section className="border-t border-[var(--line-hairline)] px-[var(--inset-edge)] py-[var(--space-7)]">
+      <section className="border-t border-[var(--line-hairline)] px-[var(--inset-edge)] py-24">
         <p className="ui-label m-0">05 / Video B</p>
         <h2 className="mt-2 text-display-2 uppercase">Remotion showreel</h2>
         <p className="mt-3 max-w-[60ch] text-body text-fg-muted">
@@ -320,7 +320,7 @@ export default function LabIndexPage() {
         </p>
 
         <video
-          className="mt-[var(--space-4)] block w-full max-w-[1100px] bg-black"
+          className="mt-12 block w-full max-w-[1100px] bg-black"
           controls
           playsInline
           preload="metadata"
@@ -337,7 +337,7 @@ export default function LabIndexPage() {
         </p>
       </section>
 
-      <section className="border-t border-[var(--line-hairline)] px-[var(--inset-edge)] py-[var(--space-7)]">
+      <section className="border-t border-[var(--line-hairline)] px-[var(--inset-edge)] py-24">
         <p className="ui-label m-0">06 / Project film</p>
         <h2 className="mt-2 text-display-2 uppercase">First screen → scroll</h2>
         <p className="mt-3 max-w-[60ch] text-body text-fg-muted">
@@ -349,7 +349,7 @@ export default function LabIndexPage() {
         </p>
 
         <video
-          className="mt-[var(--space-4)] block w-full max-w-[1100px] bg-black"
+          className="mt-12 block w-full max-w-[1100px] bg-black"
           controls
           playsInline
           preload="metadata"
@@ -365,7 +365,7 @@ export default function LabIndexPage() {
           {mb(film.renders.mp4.bytes)} / WebM {mb(film.renders.webm.bytes)}
         </p>
 
-        <div className="mt-[var(--space-4)] grid gap-3 md:grid-cols-3">
+        <div className="mt-12 grid gap-3 md:grid-cols-3">
           {[
             ["cover.webp", "First screen"],
             ["scroll.webp", "Animated scroll"],
@@ -387,14 +387,14 @@ export default function LabIndexPage() {
           ))}
         </div>
 
-        <p className="mt-[var(--space-4)] max-w-[60ch] text-t-14 text-fg-muted">
+        <p className="mt-12 max-w-[60ch] text-t-14 text-fg-muted">
           This is the owner’s requested direction for the project videos. The
           raw directed scroll (A) stays the lightweight fallback; C is the
           authored cut.
         </p>
       </section>
 
-      <section className="border-t border-[var(--line-hairline)] px-[var(--inset-edge)] py-[var(--space-7)]">
+      <section className="border-t border-[var(--line-hairline)] px-[var(--inset-edge)] py-24">
         <p className="ui-label m-0">07 / Stills</p>
         <h2 className="mt-2 text-display-2 uppercase">Anom, five frames</h2>
         <p className="mt-3 max-w-[60ch] text-body text-fg-muted">
@@ -403,7 +403,7 @@ export default function LabIndexPage() {
           archive grid; the mobile trio is composed on a 1600×1000 sheet.
         </p>
 
-        <div className="mt-[var(--space-4)] grid gap-[var(--space-4)] md:grid-cols-2">
+        <div className="mt-12 grid gap-12 md:grid-cols-2">
           {stillLabels.map(([key, label]) => (
             <figure key={key} className="m-0">
               <img
@@ -426,11 +426,11 @@ export default function LabIndexPage() {
         </div>
       </section>
 
-      <section className="border-t border-[var(--line-hairline)] px-[var(--inset-edge)] py-[var(--space-7)]">
+      <section className="border-t border-[var(--line-hairline)] px-[var(--inset-edge)] py-24">
         <p className="ui-label m-0">08 / Method</p>
         <h2 className="mt-2 text-display-2 uppercase">Numbers</h2>
 
-        <div className="mt-[var(--space-4)] max-w-[70ch] font-label text-t-14 uppercase tracking-[var(--track)]">
+        <div className="mt-12 max-w-[70ch] font-label text-t-14 uppercase tracking-[var(--track)]">
           <p className="text-warm">
             FPS: Chromium + ANGLE on the AMD Radeon integrated GPU, live scene,
             pointer stirring. LCP: production build, 1440×900, 4× CPU / 1.6
@@ -448,11 +448,11 @@ export default function LabIndexPage() {
         </div>
       </section>
 
-      <section className="border-t border-[var(--line-hairline)] px-[var(--inset-edge)] py-[var(--space-7)]">
+      <section className="border-t border-[var(--line-hairline)] px-[var(--inset-edge)] py-24">
         <p className="ui-label m-0">09 / Decisions to make</p>
         <h2 className="mt-2 text-display-2 uppercase">Open questions</h2>
 
-        <ol className="mt-[var(--space-4)] grid max-w-[70ch] gap-4 text-body text-fg-muted">
+        <ol className="mt-12 grid max-w-[70ch] gap-4 text-body text-fg-muted">
           <li>
             <strong className="text-bone">Layer B:</strong> chrome (default) or
             a lime-lit room?

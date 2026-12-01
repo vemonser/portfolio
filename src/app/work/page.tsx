@@ -27,20 +27,20 @@ export default function WorkPage() {
         <ChapterLabel index={1}>{copy.workPage.label}</ChapterLabel>
 
         <PageTitle>
-          <TextReveal as="h1" className={`${displayTitle} mt-[var(--space-3)]`}>
+          <TextReveal as="h1" className={`${displayTitle} mt-6`}>
             {copy.workPage.title}
           </TextReveal>
         </PageTitle>
 
         <TextReveal
           as="p"
-          className={`${bodyMeasure} mt-[var(--space-3)] text-lede`}
+          className={`${bodyMeasure} mt-6 text-lede`}
         >
           {copy.workPage.lede(projects.length)}
         </TextReveal>
       </div>
 
-      <div className="mt-[var(--space-8)]">
+      <div className="mt-40">
         <ProjectIndex projects={projects} variant="archive" />
       </div>
     </PageFrame>

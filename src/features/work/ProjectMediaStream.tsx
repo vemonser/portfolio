@@ -28,7 +28,7 @@ function TextBeat({
 
       <TextReveal
         as="h2"
-        className="mb-[0.9rem] mt-[var(--space-2)] font-display text-display-3 font-semibold uppercase"
+        className="mb-[0.9rem] mt-4 font-display text-display-3 font-semibold uppercase"
       >
         {heading}
       </TextReveal>

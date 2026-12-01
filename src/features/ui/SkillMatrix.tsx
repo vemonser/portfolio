@@ -25,24 +25,24 @@ export default function SkillMatrix({ groups, label }: Props) {
       edge="top"
       aria-labelledby="capabilities-title"
       data-section="capabilities"
-      className="border-t pt-[var(--space-3)]"
+      className="border-t pt-6"
     >
-      <div className="flex flex-wrap items-baseline justify-between gap-[var(--space-3)]">
+      <div className="flex flex-wrap items-baseline justify-between gap-6">
         <TextReveal id="capabilities-title" as="h2" className={displaySection}>
           {label}
         </TextReveal>
       </div>
 
-      <ul className="m-0 mt-[var(--space-5)] grid list-none gap-0 p-0 md:grid-cols-2 md:gap-x-[var(--space-6)]">
+      <ul className="m-0 mt-24 grid list-none gap-0 p-0 md:grid-cols-2 md:gap-x-40">
         {groups.map((group, index) => (
           <Line
             as="li"
             edge="top"
             index={index}
             key={group.title}
-            className="border-t py-[var(--space-3)]"
+            className="border-t py-6"
           >
-            <div className="flex items-center gap-[var(--space-2)]">
+            <div className="flex items-center gap-4">
               <span className="font-label text-t-14 tracking-[var(--track)] text-warm">
                 {formatNumber(index + 1, { pad: 2 })}
               </span>
@@ -53,7 +53,7 @@ export default function SkillMatrix({ groups, label }: Props) {
               </h3>
             </div>
 
-            <TextReveal as="p" className="m-0 mt-[var(--space-1)] max-w-[42ch] leading-[1.7] text-fg-muted">
+            <TextReveal as="p" className="m-0 mt-2 max-w-[42ch] leading-[1.7] text-fg-muted">
               {group.body}
             </TextReveal>
           </Line>
