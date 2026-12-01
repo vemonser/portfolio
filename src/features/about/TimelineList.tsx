@@ -6,6 +6,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 
+import ImageReveal from "@/features/ui/ImageReveal";
 import LinkLine from "@/features/ui/LinkLine";
 import TextReveal from "@/features/ui/TextReveal";
 
@@ -217,7 +218,11 @@ export default function TimelineList({ items }: Props) {
               </TextReveal>
 
               {item.image ? (
-                <div className="relative mt-[var(--space-1)] aspect-[16/10] w-full overflow-hidden border border-[var(--line-hairline)]">
+                <ImageReveal
+                  threshold={0.65}
+                  className="mt-[var(--space-1)]"
+                  frameClassName="aspect-[16/10] w-full border border-[var(--line-hairline)]"
+                >
                   <Image
                     src={item.image}
                     alt={item.imageAlt ?? item.title}
@@ -225,7 +230,7 @@ export default function TimelineList({ items }: Props) {
                     sizes="(min-width: 768px) 45vw, 100vw"
                     className="object-cover"
                   />
-                </div>
+                </ImageReveal>
               ) : null}
 
               {item.href ? (

@@ -111,6 +111,11 @@ test.describe("About timeline", () => {
       );
     }
 
+    // The capture is uncovered by the shared image reveal once it is reached.
+    await expect(
+      page.locator('[data-section="timeline"] [data-frame]'),
+    ).toHaveAttribute("data-revealed", "true");
+
     // Back to the top: the fill empties, the first dot stays lit, the rest
     // are hollow again.
     await page.evaluate(() => window.scrollTo(0, 0));
