@@ -1,7 +1,27 @@
 import { expect, test } from "./support/fixtures";
 
+const readFillScale = async (page: import("@playwright/test").Page) =>
+  page.locator("[data-timeline-fill]").evaluate((element) => {
+    const transform = getComputedStyle(element).transform;
+    if (!transform || transform === "none") return 1;
+    return new DOMMatrixReadOnly(transform).m22;
+  });
+
+const scrollToTimeline = async (page: import("@playwright/test").Page) => {
+  await page.evaluate(() => {
+    const list = document.querySelector('[data-section="timeline"] ol');
+    if (!list) return;
+    const rect = list.getBoundingClientRect();
+    window.scrollTo(
+      0,
+      window.scrollY + rect.top + rect.height / 2 - window.innerHeight / 2,
+    );
+  });
+  await page.waitForTimeout(900);
+};
+
 test.describe("About timeline", () => {
-  test("renders one entry per seeded item and links the case study", async ({
+  test("renders one entry per seeded item, with the case study linked", async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
@@ -13,20 +33,19 @@ test.describe("About timeline", () => {
     await expect(page.locator("#timeline-title")).toHaveText("Timeline");
 
     const entries = section.locator("ol > li");
-    await expect(entries).toHaveCount(2);
+    await expect(entries).toHaveCount(5);
 
-    const first = entries.first();
-    await expect(first).toContainText("Anom Creative");
-    await expect(first.locator("h3")).toContainText("Development");
-    await expect(
-      first.getByRole("link", { name: "Anom Creative case study" }),
-    ).toHaveAttribute("href", "/work/anom-creative");
+    // Newest first: the freelance role opens the rail.
+    await expect(entries.first()).toContainText("Freelance Frontend Developer");
+    await expect(entries.first()).toContainText("Self-employed");
+    await expect(entries.first().locator("a")).toHaveCount(0);
 
-    // Project entries carry the real capture, framed rather than floating.
-    await expect(first.locator("img")).toHaveAttribute(
-      "alt",
-      "Anom Creative — homepage",
-    );
+    // The project entry carries the real capture and the case-study link.
+    const project = section.getByRole("link", {
+      name: "Anom Creative case study",
+    });
+    await expect(project).toHaveAttribute("href", "/work/anom-creative");
+    await expect(section.locator("img")).toHaveCount(1);
   });
 
   test("desktop: the year and the content swap sides on every other entry", async ({
@@ -36,10 +55,10 @@ test.describe("About timeline", () => {
     await page.goto("/about");
 
     const entries = page.locator('[data-section="timeline"] ol > li');
-    await expect(entries).toHaveCount(2);
+    await expect(entries).toHaveCount(5);
 
-    // The grid placement is the zig-zag: entry 0 puts the year in the first
-    // track, entry 1 in the last, so the rail runs between them.
+    // The grid placement is the zig-zag: the year alternates between the
+    // first and the last track, so the rail runs between them.
     const starts = await entries.evaluateAll((nodes) =>
       nodes.map((node) => {
         const year = node.querySelector("[data-timeline-year]");
@@ -47,12 +66,40 @@ test.describe("About timeline", () => {
       }),
     );
 
-    expect(starts).toEqual(["1", "3"]);
+    expect(starts).toEqual(["1", "3", "1", "3", "1"]);
 
     // The rail sits on the row's midpoint, between the two tracks.
-    const rail = page.locator("[data-timeline-rail]");
-    await expect(rail).toHaveCount(1);
-    await expect(rail).toBeVisible();
+    await expect(page.locator("[data-timeline-fill]")).toBeVisible();
+  });
+
+  test("desktop: the dots are 11px and the rail scrubs with the scroll", async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto("/about");
+    await page.waitForTimeout(600);
+
+    const dot = page.locator("[data-timeline-node]").first();
+    const box = await dot.boundingBox();
+    expect(box).not.toBeNull();
+    expect(Math.round(box!.width)).toBe(11);
+    expect(Math.round(box!.height)).toBe(11);
+
+    // Above the timeline the rail is empty and nothing has been reached.
+    expect(await readFillScale(page)).toBeLessThan(0.05);
+    await expect(dot).toHaveAttribute("data-passed", "false");
+
+    // Scroll the list's midpoint to the viewport's midline: the fill grows
+    // and the dots it has passed light up.
+    await scrollToTimeline(page);
+    expect(await readFillScale(page)).toBeGreaterThan(0.4);
+    await expect(dot).toHaveAttribute("data-passed", "true");
+
+    // Back to the top: the fill empties and the dot is hollow again.
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.waitForTimeout(900);
+    expect(await readFillScale(page)).toBeLessThan(0.05);
+    await expect(dot).toHaveAttribute("data-passed", "false");
   });
 
   test("mobile: the timeline stays inside the viewport", async ({ page }) => {
@@ -68,32 +115,32 @@ test.describe("About timeline", () => {
     expect(sectionBox!.x + sectionBox!.width).toBeLessThanOrEqual(390);
 
     // The rail is desktop-only; below md the years carry the sequence.
-    await expect(page.locator("[data-timeline-rail]")).toBeHidden();
+    await expect(page.locator("[data-timeline-fill]")).toBeHidden();
     await expect(page.locator("[data-timeline-node]").first()).toBeHidden();
 
     const years = page.locator("[data-timeline-year]");
-    await expect(years).toHaveCount(2);
+    await expect(years).toHaveCount(5);
     const firstYear = await years.first().boundingBox();
     expect(firstYear!.x).toBeGreaterThanOrEqual(0);
     expect(firstYear!.x + firstYear!.width).toBeLessThanOrEqual(390);
   });
 
-  test("reduced motion: the rail shows its final state", async ({ page }) => {
+  test("reduced motion: the rail is full and every dot is filled", async ({
+    page,
+  }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/about");
 
-    await expect(page.locator('[data-section="timeline"] ol > li')).toHaveCount(
-      2,
-    );
+    const entries = page.locator('[data-section="timeline"] ol > li');
+    await expect(entries).toHaveCount(5);
 
-    const rail = page.locator("[data-timeline-rail]");
-    // Line sets the property during hydration, so poll rather than read once.
     await expect
-      .poll(() =>
-        rail.evaluate((element) =>
-          (element as HTMLElement).style.getPropertyValue("--line-p"),
-        ),
-      )
-      .toBe("1");
+      .poll(() => readFillScale(page))
+      .toBe(1);
+
+    const dots = page.locator("[data-timeline-node]");
+    for (const dot of await dots.all()) {
+      await expect(dot).toHaveAttribute("data-passed", "true");
+    }
   });
 });
