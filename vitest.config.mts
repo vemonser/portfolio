@@ -1,5 +1,6 @@
 import { fileURLToPath } from "node:url";
 import { defineConfig } from "vitest/config";
+
 /**
  * Unit tests live beside the source they cover. `tests/` holds Playwright
  * specs, which have their own runner and must not be collected by Vitest.

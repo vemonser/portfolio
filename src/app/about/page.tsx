@@ -10,6 +10,8 @@ import { chapterFrame, displaySection, displayTitle } from "@/features/ui/styles
 import PageTitle from "@/features/motion/PageTitle";
 import { pageMetadata } from "@/lib/seo";
 import PortraitFigure from "@/features/about/PortraitFigure";
+import Timeline from "@/features/about/Timeline";
+import { resolveTimeline } from "@/features/about/timeline";
 import Line from "@/features/motion/Line";
 
 export const metadata = pageMetadata({
@@ -20,8 +22,10 @@ export const metadata = pageMetadata({
 
 const focus = ["Interfaces", "Motion", "Performance"];
 
+const timelineItems = resolveTimeline(aboutData.timeline);
+
 export default function AboutPage() {
-  const { experience, stack, cv } = aboutData;
+  const { stack, cv } = aboutData;
 
   return (
     <DirectionalTransition>
@@ -129,53 +133,7 @@ export default function AboutPage() {
         </div>
       </div>
 
-      {experience.length > 0 ? (
-        <Line
-          as="section"
-          edge="top"
-          aria-labelledby="experience-title"
-          data-section="experience"
-          className="mt-[var(--space-8)] border-t pt-[var(--space-3)]"
-        >
-          <div className="flex flex-wrap items-baseline justify-between gap-[var(--space-3)]">
-            <TextReveal
-              id="experience-title"
-              as="h2"
-              className={`${displaySection}`}
-            >
-              Experience
-            </TextReveal>
-            <span className="font-label text-t-14 uppercase tracking-[var(--track)] text-warm">
-              {String(experience.length).padStart(2, "0")}
-            </span>
-          </div>
-
-          <ol className="m-0 mt-[var(--space-5)] grid list-none gap-0 p-0">
-            {experience.map((entry, index) => (
-              <Line
-                as="li"
-                edge="top"
-                index={index}
-                key={`${entry.company}-${entry.period}`}
-                className="grid gap-[var(--space-1)] border-t py-[var(--space-3)] md:grid-cols-[11rem_minmax(0,1fr)] md:gap-[var(--space-5)]"
-              >
-                <TextReveal as="span" split="words" className="font-label text-t-14 uppercase tracking-[var(--track)] text-warm">
-                  {entry.period}
-                </TextReveal>
-
-                <div>
-                  <TextReveal as="h3" className="m-0 font-display text-title font-semibold">
-                    {entry.role} · {entry.company}
-                  </TextReveal>
-                  <TextReveal as="p" className="m-0 mt-[var(--space-1)] max-w-[var(--measure-body)] text-body text-fg-muted">
-                    {entry.summary}
-                  </TextReveal>
-                </div>
-              </Line>
-            ))}
-          </ol>
-        </Line>
-      ) : null}
+      <Timeline items={timelineItems} />
 
       <div className="mt-[var(--space-8)]">
         <SkillMatrix groups={copy.about.services} label={copy.about.servicesLabel} />

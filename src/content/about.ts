@@ -2,17 +2,11 @@
  * About-page data.
  *
  * The page renders only the sections that have data, so nothing here is a
- * placeholder on screen. Fill `experience` and `cv` when they are real; the
- * stack below is the toolset this site is built with.
+ * placeholder on screen. `timeline` is authored in display order: newest
+ * first. Project entries name a project slug and inherit its title, year,
+ * role and tagline; add `summary` only when the project's own line is not
+ * what you did. Fill `cv` when it is real.
  */
-export type ExperienceEntry = {
-  /** e.g. "2024 — Present" */
-  period: string;
-  role: string;
-  company: string;
-  summary: string;
-};
-
 export type TimelineEntry =
   | {
       kind: "work";
@@ -37,7 +31,6 @@ export type StackGroup = {
 
 export const aboutData: {
   timeline: TimelineEntry[];
-  experience: ExperienceEntry[];
   stack: StackGroup[];
   /** Path to a PDF in /public, or "" to hide the link. */
   cv: string;
@@ -46,7 +39,6 @@ export const aboutData: {
     { kind: "project", slug: "anom-creative" },
     { kind: "project", slug: "fambam" },
   ],
-  experience: [],
   stack: [
     { label: "Framework", items: ["Next.js", "React"] },
     { label: "Language", items: ["TypeScript", "CSS"] },

@@ -3,7 +3,7 @@ import { expect, test } from "./support/fixtures";
 test.describe("About structure", () => {
   test.use({ viewport: { width: 1440, height: 900 } });
 
-  test("renders the facts column and stack, and hides empty sections", async ({
+  test("renders the facts column, stack and timeline, and hides empty sections", async ({
     page,
   }) => {
     await page.goto("/about");
@@ -28,8 +28,9 @@ test.describe("About structure", () => {
     expect(boxes[1].x).toBeGreaterThan(boxes[0].x);
     expect(boxes[3].width).toBe(boxes[1].width);
 
-    // experience and cv are empty in src/content/about.ts, so no placeholder
-    // section and no dead download link may ship.
+    // The timeline has real entries, so it must render; cv is still empty, so
+    // no dead download link may ship.
+    await expect(page.locator("#timeline-title")).toBeVisible();
     await expect(page.locator("#experience-title")).toHaveCount(0);
     await expect(page.getByRole("link", { name: /download cv/i })).toHaveCount(0);
   });
