@@ -20,11 +20,12 @@ type Props = {
 /**
  * The timeline's scroll behaviour.
  *
- * The rail is a static hairline track with a lime fill inside it. The fill's
- * `scaleY` is scrubbed 1:1 against the scroll — no catch-up — so the line and
- * the dots share one clock and stay in step in both directions. Each dot is
- * its own trigger: it fills when its top crosses the viewport's midline and
- * empties again when the scroll comes back up.
+ * The rail is a static hairline track with a lime fill inside it. It starts at
+ * the first dot's centre and ends at the last dot's centre — never past the
+ * final entry. The fill's `scaleY` is scrubbed 1:1 against the scroll — no
+ * catch-up — so the line and the dots share one clock and stay in step in both
+ * directions. Each dot is its own trigger: it fills when its top crosses the
+ * viewport's midline and empties again when the scroll comes back up.
  *
  * The server renders the resting state (full rail, filled dots); this component
  * marks the dots that have not been reached yet before the first paint, so a
@@ -32,24 +33,51 @@ type Props = {
  */
 export default function TimelineList({ items }: Props) {
   const listRef = useRef<HTMLOListElement>(null);
+  const trackRef = useRef<HTMLSpanElement>(null);
   const fillRef = useRef<HTMLSpanElement>(null);
 
   useGSAP(
     () => {
       const list = listRef.current;
+      const track = trackRef.current;
       const fill = fillRef.current;
-      if (!list || !fill) return;
+      if (!list || !track || !fill) return;
 
       const dots = Array.from(
         list.querySelectorAll<HTMLElement>("[data-timeline-node]"),
       );
+
+      // The rail starts at the first dot's centre and stops at the last one,
+      // so it never runs past the entry it belongs to. Re-measured on resize,
+      // because the rows change height with the viewport.
+      const measure = () => {
+        const first = dots[0];
+        const last = dots[dots.length - 1];
+        if (!first || !last) return;
+
+        const listTop = list.getBoundingClientRect().top;
+        const a = first.getBoundingClientRect();
+        const b = last.getBoundingClientRect();
+        if (a.height === 0 || b.height === 0) return;
+
+        const start = a.top + a.height / 2 - listTop;
+        track.style.top = `${start}px`;
+        track.style.height = `${b.top + b.height / 2 - listTop - start}px`;
+      };
+
+      measure();
+
+      const observer = new ResizeObserver(() => {
+        measure();
+        ScrollTrigger.refresh();
+      });
 
       if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
         gsap.set(fill, { scaleY: 1 });
         dots.forEach((dot) => {
           dot.dataset.passed = "true";
         });
-        return;
+        return () => observer.disconnect();
       }
 
       // The resting state is "everything reached"; take it back before paint.
@@ -84,6 +112,11 @@ export default function TimelineList({ items }: Props) {
           },
         });
       });
+
+      ScrollTrigger.refresh();
+      observer.observe(list);
+
+      return () => observer.disconnect();
     },
     { scope: listRef, dependencies: [items.length] },
   );
@@ -99,6 +132,7 @@ export default function TimelineList({ items }: Props) {
         that keeps it on the section's midline.
       */}
       <span
+        ref={trackRef}
         aria-hidden="true"
         className="pointer-events-none absolute inset-y-0 start-1/2 hidden w-px -translate-x-1/2 bg-[var(--line-hairline)] md:block"
       >

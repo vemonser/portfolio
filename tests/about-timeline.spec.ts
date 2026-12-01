@@ -35,10 +35,12 @@ test.describe("About timeline", () => {
     const entries = section.locator("ol > li");
     await expect(entries).toHaveCount(5);
 
-    // Newest first: the freelance role opens the rail.
-    await expect(entries.first()).toContainText("Freelance Frontend Developer");
-    await expect(entries.first()).toContainText("Self-employed");
+    // Oldest first: the OnCreation role opens the rail, the newest closes it.
+    await expect(entries.first()).toContainText("OnCreation");
+    await expect(entries.first()).toContainText("2023 — 2025");
     await expect(entries.first().locator("a")).toHaveCount(0);
+    await expect(entries.last()).toContainText("Freelance Frontend Developer");
+    await expect(entries.last()).toContainText("2026 — Present");
 
     // The project entry carries the real capture and the case-study link.
     const project = section.getByRole("link", {

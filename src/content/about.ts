@@ -2,10 +2,11 @@
  * About-page data.
  *
  * The page renders only the sections that have data, so nothing here is a
- * placeholder on screen. `timeline` is authored in display order: newest
- * first. Project entries name a project slug and inherit its title, year and
- * capture; add `summary` only when the project's own line is not what you did.
- * Fill `cv` when it is real.
+ * placeholder on screen. `timeline` is authored in display order: oldest
+ * first, so the rail reads down the page from where it started. Project
+ * entries name a project slug and inherit its title, year and capture; add
+ * `summary` only when the project's own line is not what you did. Fill `cv`
+ * when it is real.
  */
 export type TimelineEntry =
   | {
@@ -38,25 +39,11 @@ export const aboutData: {
   timeline: [
     {
       kind: "work",
-      period: "2026 — Present",
-      role: "Freelance Frontend Developer",
-      company: "Self-employed",
+      period: "2023 — 2025",
+      role: "Frontend Developer",
+      company: "OnCreation",
       summary:
-        "Bilingual Arabic/English sites on Next.js 16 — Al Ghaith, Anom Creative, Advrt and Fambam — shipped direct with clients.",
-    },
-    {
-      kind: "work",
-      period: "2026",
-      role: "Nocteon",
-      company: "Personal project",
-      summary:
-        "A 16-module Angular back-office and a Spring Boot API for an Arabic/English commerce platform, built solo.",
-    },
-    {
-      kind: "project",
-      slug: "anom-creative",
-      summary:
-        "Animated agency site on Next.js 16 with three.js, GSAP and a custom cursor system.",
+        "Sole developer on Assets, a real-estate platform with Mapbox GL, TanStack Query and a Next.js 13 → 14 upgrade.",
     },
     {
       kind: "work",
@@ -67,12 +54,26 @@ export const aboutData: {
         "21 production sites for Jordanian government and public-sector clients, each with parallel Arabic/English page pairs.",
     },
     {
-      kind: "work",
-      period: "2023 — 2025",
-      role: "Frontend Developer",
-      company: "OnCreation",
+      kind: "project",
+      slug: "anom-creative",
       summary:
-        "Sole developer on Assets, a real-estate platform with Mapbox GL, TanStack Query and a Next.js 13 → 14 upgrade.",
+        "Animated agency site on Next.js 16 with three.js, GSAP and a custom cursor system.",
+    },
+    {
+      kind: "work",
+      period: "2026",
+      role: "Nocteon",
+      company: "Personal project",
+      summary:
+        "A 16-module Angular back-office and a Spring Boot API for an Arabic/English commerce platform, built solo.",
+    },
+    {
+      kind: "work",
+      period: "2026 — Present",
+      role: "Freelance Frontend Developer",
+      company: "Self-employed",
+      summary:
+        "Bilingual Arabic/English sites on Next.js 16 — Al Ghaith, Anom Creative, Advrt and Fambam — shipped direct with clients.",
     },
   ],
   stack: [
