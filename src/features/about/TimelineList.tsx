@@ -193,7 +193,7 @@ export default function TimelineList({ items }: Props) {
             <span
               aria-hidden="true"
               data-timeline-node=""
-              className="hidden h-[11px] w-[11px] rounded-full border border-lime bg-lime transition-colors duration-[var(--dur-fast)] ease-[var(--ease-editorial)] md:col-start-2 md:row-start-1 md:mt-[1.4rem] md:block md:justify-self-center"
+              className="hidden h-[var(--size-node)] w-[var(--size-node)] rounded-full border border-lime bg-lime transition-colors duration-[var(--dur-fast)] ease-[var(--ease-editorial)] md:col-start-2 md:row-start-1 md:mt-[1.4rem] md:block md:justify-self-center"
             />
 
             <div
@@ -205,7 +205,7 @@ export default function TimelineList({ items }: Props) {
             >
               <TextReveal
                 as="h3"
-                className="m-0 font-display text-[1.25rem] font-semibold"
+                className="m-0 font-display text-title-sm font-semibold"
               >
                 {item.org ? `${item.title} · ${item.org}` : item.title}
               </TextReveal>

@@ -93,7 +93,7 @@ export default function AboutPage() {
                   <TextReveal as="span" split="words">Status</TextReveal>
                 </dt>
                 <dd className="m-0 inline-flex items-center gap-[var(--space-1)] text-t-16">
-                  <span className="h-[6px] w-[6px] rounded-full bg-lime" aria-hidden="true" />
+                  <span className="h-[var(--size-dot)] w-[var(--size-dot)] rounded-full bg-lime" aria-hidden="true" />
                   <TextReveal as="span" split="words">{copy.hero.available}</TextReveal>
                 </dd>
               </Line>
