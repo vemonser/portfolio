@@ -371,6 +371,10 @@ async function preparePage(
   if (override.video) await freezeVideo(page, override.video);
 
   if (override.scrollY) {
+    // A scrolled shot may land on lazy media: walk the page once so those
+    // images start loading, let them decode, then settle on the target.
+    await scrollThrough(page);
+    await settle(page);
     await scrollTo(page, override.scrollY);
   } else {
     await scrollTo(page, 0);

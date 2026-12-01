@@ -77,12 +77,10 @@ export const thumbnailOverrides: Record<string, ThumbnailOverride> = {
     previewOffset: 1614,
   },
   "al-ghaith": {
-    // Hero video: 58.9s city loop. The camera is still near the start, so an
-    // early frame is the sharpest the loop offers (later frames drift soft).
-    video: { time: 1 },
-    // The site frames the video inside a light page margin; crop to the video
-    // itself so the card is edge-to-edge like the other three.
-    cropToSelector: "#home video",
+    // The hero is a soft 58.9s motion loop with no crisp frame, so the card
+    // shows the projects gallery instead: a sharp, representative section of
+    // real work. `scrollY` is that section's top offset.
+    scrollY: 2748,
     // The services panel is 865px tall and fits the 900px viewport; only a
     // thin strip of the next section shows at the bottom.
     previewOffset: 3472,
