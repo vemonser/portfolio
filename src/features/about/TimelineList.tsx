@@ -50,6 +50,13 @@ export default function TimelineList({ items }: Props) {
         list.querySelectorAll<HTMLElement>("[data-timeline-node]"),
       );
 
+      // A node is an opaque disc: the same 30% as --line-strong, composited on
+      // the page, so the rail behind it never shows through. Reached nodes
+      // take the lime. Both are inline because the utilities layer would
+      // otherwise beat a rule in the components layer.
+      const PASSED = "var(--color-lime)";
+      const PENDING = "color-mix(in srgb, var(--color-bone) 30%, var(--color-black))";
+
       // Dot centres, in list-relative pixels. Cached on measure: they only
       // move when the rows resize, so the scroll handler does no layout reads.
       let centres: number[] = [];
@@ -64,6 +71,8 @@ export default function TimelineList({ items }: Props) {
           const centre = centres[index];
           const passed = centre !== undefined && centre <= edge + 0.5;
           dot.dataset.passed = passed ? "true" : "false";
+          dot.style.backgroundColor = passed ? PASSED : PENDING;
+          dot.style.borderColor = passed ? PASSED : PENDING;
         });
       };
 
@@ -183,7 +192,7 @@ export default function TimelineList({ items }: Props) {
             <span
               aria-hidden="true"
               data-timeline-node=""
-              className="hidden h-[11px] w-[11px] rounded-full border border-lime bg-lime data-[passed=false]:border-[var(--line-strong)] data-[passed=false]:bg-transparent md:col-start-2 md:row-start-1 md:mt-[1.4rem] md:block md:justify-self-center"
+              className="hidden h-[11px] w-[11px] rounded-full border border-lime bg-lime transition-colors duration-[var(--dur-fast)] ease-[var(--ease-editorial)] md:col-start-2 md:row-start-1 md:mt-[1.4rem] md:block md:justify-self-center"
             />
 
             <div
