@@ -45,7 +45,7 @@ export default function NextProject({ project, label }: Props) {
       href={`/work/${project.slug}`}
       data-next-project
       data-cursor="view"
-      className="next-project group block line-host line-line edge-top line-pseudo-before border-t pb-[var(--space-3)] pt-[var(--space-4)] no-underline"
+      className="  group block line-host  inset-s-0 edge-top link-line border-[#2f2d2c]! line-pseudo-before border-t pb-[var(--space-3)] pt-[var(--space-4)] no-underline"
       transitionTypes={["nav-forward"]}
     >
       <span className="ui-label">
@@ -54,7 +54,7 @@ export default function NextProject({ project, label }: Props) {
         </TextReveal>
       </span>
 
-      <span className="mt-[var(--space-3)] flex flex-wrap items-end justify-between gap-[var(--space-3)]">
+      <span className="mt-[var(--space-3)] flex flex-wrap items-center justify-between gap-[var(--space-3)] ">
         <TextReveal
           as="span"
           split="words"

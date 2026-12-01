@@ -42,7 +42,7 @@ export default function SkillMatrix({ groups, label }: Props) {
             key={group.title}
             className="border-t py-[var(--space-3)]"
           >
-            <div className="flex items-baseline gap-[var(--space-2)]">
+            <div className="flex items-center gap-[var(--space-2)]">
               <span className="font-label text-t-14 tracking-[var(--track)] text-warm">
                 {formatNumber(index + 1, { pad: 2 })}
               </span>

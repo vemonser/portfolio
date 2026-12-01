@@ -6,6 +6,7 @@ import RoundButton from "@/features/ui/RoundButton";
 import { displayCta } from "@/features/ui/styles";
 import Line from "@/features/motion/Line";
 
+
 /**
  * The closing chapter, present on every route except Contact. It is composed
  * like the rest of the site — a label, a display sentence, then the two real

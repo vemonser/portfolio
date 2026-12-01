@@ -7,6 +7,7 @@ import Parallax from "@/features/ui/Parallax";
 import TextReveal from "@/features/ui/TextReveal";
 import Line from "@/features/motion/Line";
 
+
 import { COVER_ASPECT } from "./cover";
 
 type Props = {

@@ -13,9 +13,13 @@ type Props = {
 };
 
 /**
- * A tablet screen beside the mobile screens, no bezel: just the image in a
- * simple rounded clip. The tablet is larger; the phones are clamped so the
- * whole group fits inside the viewport instead of overflowing it.
+ * A device shelf: the mobile screens at a size where the page inside them is
+ * still legible, no bezel furniture — just the image in a proportional
+ * rounded clip. The middle screen sits forward, so three equal captures read
+ * as a composition instead of a row of thumbnails.
+ *
+ * Sizes live in CSS (`.phone-trio__item`), because they have to keep pace with
+ * the band and leave the hairline clear on every width.
  */
 export default function PhoneTrio({
   srcs,
@@ -24,36 +28,16 @@ export default function PhoneTrio({
   tabletAlt,
   className,
 }: Props) {
-  return (
-    <div
-      className={`phone-trio flex flex-wrap items-end justify-center gap-[var(--space-2)] ${
-        className ?? ""
-      }`}
-    >
-      {tabletSrc ? (
-        <div className="relative aspect-[3/4] w-[clamp(6rem,26vw,13rem)] overflow-hidden rounded-[1.4rem]">
-          <ImageReveal
-            className="absolute inset-0"
-            frameClassName="h-full w-full"
-            scaleFrom={1.08}
-            threshold={0.65}
-          >
-            <Image
-              src={tabletSrc}
-              alt={tabletAlt ?? "Tablet screen"}
-              fill
-              quality={90}
-              sizes="(min-width: 1024px) 26vw, 40vw"
-              className="object-cover object-top"
-            />
-          </ImageReveal>
-        </div>
-      ) : null}
+  const front = Math.floor(srcs.length / 2);
 
+  return (
+    <div className={`phone-trio ${className ?? ""}`}>
       {srcs.map((src, i) => (
         <div
           key={src}
-          className="relative aspect-[9/19.5] w-[clamp(3.5rem,16vw,8rem)] overflow-hidden rounded-[1.2rem]"
+          className={`phone-trio__item phone-trio__item--phone ${
+            i === front ? "phone-trio__item--front" : ""
+          }`}
         >
           <ImageReveal
             className="absolute inset-0"
@@ -66,12 +50,37 @@ export default function PhoneTrio({
               alt={alts[i]}
               fill
               quality={90}
-              sizes="(min-width: 1024px) 16vw, 28vw"
+              sizes="(min-width: 1024px) 26vw, 34vw"
               className="object-cover object-top"
             />
           </ImageReveal>
         </div>
       ))}
+
+      {/*
+        The tablet goes last, not first: its capture is the same homepage the
+        first phone shows, so putting the two next to each other reads as a
+        duplicate. At the end of the shelf they are two screens apart.
+      */}
+      {tabletSrc ? (
+        <div className="phone-trio__item phone-trio__item--tablet">
+          <ImageReveal
+            className="absolute inset-0"
+            frameClassName="h-full w-full"
+            scaleFrom={1.08}
+            threshold={0.65}
+          >
+            <Image
+              src={tabletSrc}
+              alt={tabletAlt ?? "Tablet screen"}
+              fill
+              quality={90}
+              sizes="(min-width: 1024px) 30vw, 40vw"
+              className="object-cover object-top"
+            />
+          </ImageReveal>
+        </div>
+      ) : null}
     </div>
   );
 }

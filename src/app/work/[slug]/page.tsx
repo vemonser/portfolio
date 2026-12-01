@@ -14,7 +14,7 @@ import PageTitle from "@/features/motion/PageTitle";
 import { pageMetadata } from "@/lib/seo";
 import { siteUrl } from "@/lib/site";
 import JsonLd from "@/features/seo/JsonLd";
-import MediaBlock from "@/features/work/MediaBlock";
+import ProjectMediaStream from "@/features/work/ProjectMediaStream";
 import Line from "@/features/motion/Line";
 
 type Props = {
@@ -126,7 +126,7 @@ export default async function ProjectPage({ params }: Props) {
                   <LinkLine
                     href={project.url}
                     external
-                    className="inline-flex min-h-11 items-center gap-[var(--space-1)]"
+                    className="inline-flex  items-center gap-[var(--space-1)]"
                   >
                     <TextReveal as="span" split="words">
                       {copy.project.visit}
@@ -142,52 +142,12 @@ export default async function ProjectPage({ params }: Props) {
 
         </header>
 
-        {project.media[0] ? (
-          <div className="mt-[var(--space-6)]">
-            <MediaBlock
-              block={project.media[0]}
-              title={project.title}
-              url={project.url}
-              priority
-              bleed={project.media[0].kind !== "video"}
-            />
-          </div>
-        ) : null}
-
-        <div className="mt-[var(--space-8)] grid gap-[var(--space-6)]">
-          {project.sections.map((section, index) => (
-            <section
-              key={section.heading}
-              className="max-w-[var(--measure-body)]"
-            >
-              <span className="font-label text-t-14 tracking-[var(--track)] text-warm">
-                {formatNumber(index + 1, { pad: 2 })}
-              </span>
-
-              <TextReveal as="h2" className="mb-[0.9rem] mt-[var(--space-2)] font-display text-display-3 font-semibold uppercase">
-                {section.heading}
-              </TextReveal>
-
-              <TextReveal as="p" className="m-0 text-body leading-[1.8] text-fg-muted">
-                {section.body}
-              </TextReveal>
-            </section>
-          ))}
-        </div>
-
-        {project.media.length > 1 ? (
-          <div className="mt-[var(--space-6)] grid grid-cols-[minmax(0,1fr)] gap-[var(--space-6)]">
-            {project.media.slice(1).map((block, i) => (
-              <div key={`${block.kind}-${i}`}>
-                <MediaBlock
-                  block={block}
-                  title={project.title}
-                  url={project.url}
-                />
-              </div>
-            ))}
-          </div>
-        ) : null}
+        <ProjectMediaStream
+          blocks={project.blocks}
+          title={project.title}
+          url={project.url}
+          className="mt-[var(--space-6)]"
+        />
 
         {/*
           The meta row scrolls away on a long case study, so the live site is
@@ -195,11 +155,11 @@ export default async function ProjectPage({ params }: Props) {
           audit found.
         */}
         {project.url ? (
-          <Line edge="top" className="mt-[var(--space-7)] border-t pt-[var(--space-3)]">
+          <Line edge="top" className="mt-[var(--space-7)] flex justify-end border-t pt-[var(--space-3)]">
             <LinkLine
               href={project.url}
               external
-              className="inline-flex min-h-11 items-center text-lede"
+              className="inline-flex min-h-11 items-center w-max justify-end text-lede"
             >
               <TextReveal as="span" split="words">
                 {copy.project.visit}

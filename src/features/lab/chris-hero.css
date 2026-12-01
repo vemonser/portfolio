@@ -186,6 +186,7 @@ html[data-hero-phase="reveal"] .hero-line-block[data-line="3"] .hero-line__row--
  */
 .hero-note {
   flex: none;
+  align-self: center;
   width: calc(var(--hero-size) * 2.45);
   margin: calc(var(--hero-size) * 0.067) 0 0
     max(48px, calc(var(--hero-size) * 0.26));

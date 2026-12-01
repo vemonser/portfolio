@@ -298,6 +298,7 @@ export default function MenuOverlay({
                     <Link
                       href={link.href}
                       onClick={onClose}
+                      className={active ? "true" : "false"}
                       aria-current={active ? "page" : undefined}
                       data-active={active ? "true" : "false"}
                       transitionTypes={["nav-forward"]}

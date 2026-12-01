@@ -2,13 +2,11 @@
 
 import { useEffect, useRef } from "react";
 
-import BrowserFrame from "./BrowserFrame";
 import ProjectVideo from "./ProjectVideo";
 
 type Props = {
   src: string;
   poster: string;
-  address: string;
   label: string;
   width: number;
   height: number;
@@ -16,23 +14,28 @@ type Props = {
   className?: string;
 };
 
-/** Must match the 120vh in `.pinned-video` (globals.css). */
-const PIN_RATIO = 1.2;
 /** Grow for the first 85% of the pin, then hold at full size. */
 const GROW_PORTION = 0.85;
-/** The small state is 60vw; the base frame is 90vw (or height-capped). */
+/** The small state is 60vw; the base frame is 90vw. */
 const START_VW = 0.6;
 
 /**
  * The case-study recording starts small, pins when it reaches the top, and
- * grows with the scroll until it fills 90vw. The whole browser frame scales,
- * chrome included — the video is the object, not a window around it.
- * Mobile keeps the normal inline video (CSS never pins below 768px).
+ * grows with the scroll until it fills 90vw. The whole media frame scales, so
+ * the film is the object rather than a window around it.
+ *
+ * The caption lives inside the sticky stage, against the bottom of the frame:
+ * below the block it would only appear after the film had already scrolled
+ * away. Because the frame is scaled around its centre, the caption is pulled
+ * up by half the lost height so it always hugs the visible edge.
+ *
+ * The pin distance comes from the element itself (its height minus the
+ * viewport), not from a constant that has to be kept in sync with the CSS.
+ * Mobile and reduced-motion keep the normal inline video: the CSS never pins.
  */
 export default function PinnedVideo({
   src,
   poster,
-  address,
   label,
   width,
   height,
@@ -41,6 +44,7 @@ export default function PinnedVideo({
 }: Props) {
   const wrapRef = useRef<HTMLDivElement | null>(null);
   const frameRef = useRef<HTMLDivElement | null>(null);
+  const captionRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
     const wrap = wrapRef.current;
@@ -54,14 +58,17 @@ export default function PinnedVideo({
     const update = () => {
       raf = 0;
 
+      const caption = captionRef.current;
+
       if (!desktop.matches || reduced.matches) {
         frame.style.transform = "";
+        if (caption) caption.style.transform = "";
         return;
       }
 
       const rect = wrap.getBoundingClientRect();
-      const pin = window.innerHeight * PIN_RATIO;
-      const progress = Math.min(1, Math.max(0, -rect.top / pin));
+      const distance = Math.max(1, wrap.offsetHeight - window.innerHeight);
+      const progress = Math.min(1, Math.max(0, -rect.top / distance));
       const grow = Math.min(1, progress / GROW_PORTION);
       const eased = grow * grow * (3 - 2 * grow);
 
@@ -69,6 +76,11 @@ export default function PinnedVideo({
       const start = Math.min(1, (window.innerWidth * START_VW) / base);
       const scale = start + (1 - start) * eased;
       frame.style.transform = `scale(${scale})`;
+
+      if (caption) {
+        const lost = (frame.offsetHeight * (1 - scale)) / 2;
+        caption.style.transform = `translateY(${-lost}px)`;
+      }
     };
 
     const onScroll = () => {
@@ -91,29 +103,28 @@ export default function PinnedVideo({
   }, []);
 
   return (
-    <figure className={`m-0 ${className ?? ""}`}>
-      <div ref={wrapRef} className="pinned-video">
-        <div className="pinned-video__stage">
-          <div ref={frameRef} className="pinned-video__frame">
-            <BrowserFrame address={address}>
-              <ProjectVideo
-                src={src}
-                poster={poster}
-                label={label}
-                width={width}
-                height={height}
-                style={{ aspectRatio: `${width} / ${height}` }}
-                className="block w-full"
-              />
-            </BrowserFrame>
-          </div>
+    <div ref={wrapRef} className={`pinned-video ${className ?? ""}`}>
+      <figure className="pinned-video__stage">
+        <div ref={frameRef} className="pinned-video__frame">
+          <ProjectVideo
+            src={src}
+            poster={poster}
+            label={label}
+            width={width}
+            height={height}
+            style={{ aspectRatio: `${width} / ${height}` }}
+            className="block w-full"
+          />
         </div>
-      </div>
-      {caption ? (
-        <figcaption className="mt-[var(--space-1)] max-w-[58ch] text-t-14 leading-[1.6] text-warm">
-          {caption}
-        </figcaption>
-      ) : null}
-    </figure>
+        {caption ? (
+          <figcaption
+            ref={captionRef}
+            className="pinned-video__caption text-t-14 leading-[1.6] text-warm"
+          >
+            {caption}
+          </figcaption>
+        ) : null}
+      </figure>
+    </div>
   );
 }

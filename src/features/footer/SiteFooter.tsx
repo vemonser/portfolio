@@ -83,12 +83,12 @@ export default function SiteFooter({
 
         <div className="flex flex-col gap-[var(--space-1)] md:items-end md:text-end">
           <p className="ui-label m-0">{labels.edition}</p>
-          <p
+          {/* <p
             data-clock
             className="ui-label m-0 inline-flex gap-[var(--space-1)] whitespace-nowrap"
           >
             {labels.localTime} <LocalTime />
-          </p>
+          </p> */}
           <BackToTop inline />
         </div>
       </div>

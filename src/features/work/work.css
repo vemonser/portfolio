@@ -1,0 +1,283 @@
+@layer components {
+/* Work: one uniform two-column grid on both Home and the archive. */
+.project-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-5) var(--space-4);
+}
+
+.project-grid > * {
+  min-inline-size: 0;
+}
+
+.project-card__title {
+  position: relative;
+  display: inline-block;
+}
+
+.project-card__title::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: -0.08em;
+  block-size: 1px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform var(--dur-slow) var(--ease-editorial);
+}
+
+/* Case-study media: the only two widths on the page. */
+.case-media--contained,
+.case-media--bleed {
+  inline-size: 100%;
+  margin: 0;
+}
+
+.case-media--bleed {
+  inline-size: calc(100% + var(--gutter) * 2);
+  margin-inline: calc(var(--gutter) * -1);
+}
+
+.case-media--bleed .browser-frame {
+  border-radius: 0 !important;
+  border-inline: 0 !important;
+}
+
+/* Case-study stream: one ordered column of prose and media. */
+.case-stream {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.case-text {
+  max-inline-size: var(--measure-body);
+}
+
+/* Prose beside a capture. Stacks below 1024px. */
+.case-split {
+  display: grid;
+  gap: var(--space-3);
+  align-items: start;
+}
+
+.case-split__text {
+  max-inline-size: var(--measure-body);
+}
+
+/* Device shelf: a full-width band, not a 16:10 box around three phones. */
+.case-phones {
+  margin: 0;
+}
+
+.case-phones__band {
+  display: grid;
+  place-items: center;
+  inline-size: calc(100% + var(--gutter) * 2);
+  margin-inline: calc(var(--gutter) * -1);
+  padding-block: var(--space-4);
+  padding-inline: var(--gutter);
+  border-block: 1px solid var(--line-hairline);
+  background: rgb(245 241 232 / 0.025);
+}
+
+/*
+ * Three equal rectangles at thumbnail size read as a row of crops, not as a
+ * phone. Scale them with the viewport, give each screen a proportional radius
+ * and a hairline edge, and let them overlap so the group reads as one shelf.
+ * The middle screen sits forward: it breaks the flat row without inventing a
+ * device mockup.
+ */
+.phone-trio {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: var(--space-1);
+}
+
+.phone-trio__item {
+  position: relative;
+  flex: 0 0 auto;
+  overflow: hidden;
+  background: var(--surface-base);
+  border: 1px solid var(--line-hairline);
+}
+
+.phone-trio__item--phone {
+  inline-size: clamp(4rem, 26vw, 15rem);
+  aspect-ratio: 9 / 19.5;
+  border-radius: clamp(0.9rem, 2.2vw, 1.6rem);
+}
+
+/* Kept narrower than a phone so a four-item shelf still fits a 320px band. */
+.phone-trio__item--tablet {
+  inline-size: clamp(4rem, 22vw, 17rem);
+  aspect-ratio: 3 / 4;
+  border-radius: clamp(0.75rem, 1.4vw, 1.1rem);
+}
+
+.phone-trio__item--front {
+  z-index: 1;
+  translate: 0 calc(-1 * clamp(0.5rem, 2vw, 2rem));
+}
+
+/* Pinned film: scroll room, a sticky stage, a frame that grows with it. */
+.pinned-video {
+  block-size: 160vh;
+  /* The film is the loudest block on the page; give it more air than the
+     stream gap alone after it, so the next capture starts from a full stop. */
+  margin-block-end: var(--space-4);
+}
+
+/* The stage is the figure itself: the caption has to be its last child, and
+   both rows share the sticky box so the label sits under the film. */
+.pinned-video__stage {
+  position: sticky;
+  inset-block-start: 0;
+  block-size: 100vh;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: var(--space-1);
+  margin: 0;
+}
+
+.pinned-video__frame {
+  inline-size: min(90vw, 100%);
+  overflow: hidden;
+  border: 1px solid var(--line-hairline);
+  border-radius: var(--radius-media);
+  transform-origin: center;
+  will-change: transform;
+}
+
+.pinned-video__caption {
+  inline-size: min(90vw, 100%);
+  margin: 0;
+}
+
+/* ---------------------------------------------------------------------------
+ * Editorial media
+ *
+ * A project's field is built from data the site actually has: its two cover
+ * colours, its initial, its index and its first stack item. Three deterministic
+ * compositions (seeded by the slug) keep a sequence from reading as one tile
+ * repeated. It is a placeholder with intent, not an implied screenshot.
+ * --------------------------------------------------------------------------- */
+
+/*
+ * The media box must fill the frame that holds it. It used to be `relative`
+ * with only absolutely-positioned children, which gave it zero height: every
+ * `next/image` with `fill` resolved against a 0px parent and painted nothing.
+ */
+.editorial-media {
+  position: absolute;
+  inset: 0;
+  display: block;
+  overflow: hidden;
+  isolation: isolate;
+  background: linear-gradient(135deg, var(--cover-from), var(--cover-to));
+}
+
+/* A real capture: the image fills the frame and a quiet scrim keeps the index
+   legible on both bright and dark sites. */
+.editorial-media--image {
+  background: var(--color-ink);
+}
+
+.editorial-media__scrim {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    rgb(11 11 10 / 0.18),
+    transparent 32%,
+    rgb(11 11 10 / 0.42)
+  );
+}
+
+.editorial-media__index {
+  position: absolute;
+  inset-block-start: var(--space-2);
+  inset-inline-start: var(--space-2);
+  z-index: 2;
+  padding: 0.35rem 0.5rem;
+  font-family: var(--font-label);
+  font-size: var(--text-t-14);
+  letter-spacing: var(--track);
+  /* A chip, not bare text: the label sits on an unpredictable capture. */
+  background: rgb(11 11 10 / 0.55);
+  color: rgb(245 241 232 / 0.9);
+}
+
+.editorial-media__wash {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(120% 90% at 15% 0%, rgb(245 241 232 / 0.18), transparent 55%),
+    linear-gradient(180deg, rgb(11 11 10 / 0.05), rgb(11 11 10 / 0.55));
+}
+
+.editorial-media--v1 .editorial-media__wash {
+  background:
+    linear-gradient(
+      90deg,
+      transparent 49.6%,
+      rgb(245 241 232 / 0.32) 50%,
+      transparent 50.4%
+    ),
+    radial-gradient(80% 120% at 70% 90%, rgb(11 11 10 / 0.62), transparent 62%);
+}
+
+.editorial-media--v2 .editorial-media__wash {
+  background:
+    repeating-radial-gradient(
+      circle at 78% 112%,
+      rgb(245 241 232 / 0.13) 0 1px,
+      transparent 1.5px 16px
+    ),
+    linear-gradient(200deg, transparent 30%, rgb(11 11 10 / 0.55));
+}
+
+.editorial-media__initial {
+  position: absolute;
+  inset-block-end: -0.18em;
+  inset-inline-end: 0.02em;
+  font-family: var(--font-display);
+  font-size: clamp(7rem, 20vw, 16rem);
+  font-weight: 600;
+  line-height: 1;
+  color: rgb(245 241 232 / 0.16);
+}
+
+.editorial-media__meta {
+  position: absolute;
+  inset-block-end: var(--space-2);
+  inset-inline-start: var(--space-2);
+  font-family: var(--font-label);
+  font-size: var(--text-t-14);
+  letter-spacing: var(--track);
+  text-transform: uppercase;
+  color: rgb(245 241 232 / 0.62);
+}
+
+.next-project::after {
+  content: "";
+  position: absolute;
+  inset-block-end: 0;
+  inset-inline: 0;
+  block-size: 1px;
+  background: var(--color-lime);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform var(--dur-slow) var(--ease-editorial);
+}
+
+.next-project:hover::after,
+.next-project:focus-visible::after {
+  transform: scaleX(1);
+  transform-origin: right;
+}
+}

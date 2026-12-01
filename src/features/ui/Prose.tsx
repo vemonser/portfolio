@@ -4,6 +4,7 @@ import { useLayoutEffect, useRef, type ReactNode } from "react";
 
 import { setupTextReveal } from "@/features/motion/text-reveal";
 
+
 type Props = {
   children: ReactNode;
   className?: string;

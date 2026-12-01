@@ -1,0 +1,456 @@
+@layer components {
+.site-header {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--gutter);
+  pointer-events: none;
+  /* The scrim below sits at z-index -1; isolate the header so it can never
+     slip behind a positioned child. */
+  isolation: isolate;
+}
+
+/*
+ * The hero is a live, bright surface: a crest can drift under the header at any
+ * frame (it reached CONTACT at t≈4s). The labels cannot depend on the frame, so
+ * the hero gives the header its own ground. It is scoped to the home route —
+ * everywhere else the page is already black and a tint would be noise. The
+ * scrim holds ~0.64 behind the text row and is gone by 190px, so it reads as a
+ * vignette rather than a bar.
+ */
+.site-header[data-hero="true"]::before {
+  content: "";
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 0;
+  z-index: -1;
+  block-size: clamp(7rem, 16vh, 12rem);
+  pointer-events: none;
+  background: linear-gradient(
+    to bottom,
+    rgb(11 11 10 / 0.68) 0,
+    rgb(11 11 10 / 0.62) 4.5rem,
+    rgb(11 11 10 / 0) 100%
+  );
+}
+
+.site-header__brand,
+.site-header__link,
+.header-cta,
+.menu-trigger,
+.nav-close {
+  pointer-events: auto;
+}
+
+.site-header__brand {
+  padding-block: var(--space-2);
+  font-family: var(--font-label);
+  font-size: var(--text-label);
+  letter-spacing: var(--track);
+  text-transform: uppercase;
+  color: var(--color-bone);
+  text-decoration: none;
+}
+
+.site-header__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.site-header__nav {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.site-header__link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding-block: var(--space-2);
+  padding-inline: var(--space-1);
+  font-family: var(--font-label);
+  font-size: var(--text-label);
+  letter-spacing: var(--track);
+  text-transform: uppercase;
+  /* 88% bone instead of 55%: over the scrim's brightest case this is ~4.6:1,
+     while the active state is still carried by the lime dot. */
+  color: color-mix(in srgb, var(--color-bone) 88%, transparent);
+  text-decoration: none;
+  text-shadow: 0 1px 12px rgb(0 0 0 / 0.4);
+  transition: color 0.2s ease;
+}
+
+.site-header__link:hover,
+.site-header__link[data-active="true"] {
+  color: var(--color-lime);
+}
+
+.header-cta {
+  position: relative;
+  display: inline-flex;
+  min-block-size: 44px;
+  align-items: center;
+  gap: var(--space-1);
+  padding-inline: var(--space-3);
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  font-family: var(--font-label);
+  font-size: var(--text-label);
+  letter-spacing: var(--track);
+  text-transform: uppercase;
+  color: var(--color-bone);
+  text-decoration: none;
+  transition:
+    color var(--dur-fast) ease,
+    background-color var(--dur-fast) ease,
+    border-color var(--dur-fast) ease;
+}
+
+.header-cta:hover,
+.header-cta:focus-visible {
+  border-color: var(--color-lime);
+  background: var(--color-lime);
+  color: var(--color-ink);
+}
+
+.header-cta__dot {
+  width: 6px;
+  height: 6px;
+  flex: 0 0 auto;
+  border-radius: 999px;
+  background: var(--color-lime);
+  transition: background-color var(--dur-fast) ease;
+}
+
+.header-cta:hover .header-cta__dot,
+.header-cta:focus-visible .header-cta__dot {
+  background: var(--color-ink);
+}
+
+.menu-trigger {
+  position: fixed;
+  inset-block-start: var(--nav-inset);
+  inset-inline-end: calc(var(--nav-inset) + var(--scrollbar-comp));
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  width: clamp(4.5rem, 5.5vw, 5.5rem);
+  aspect-ratio: 1;
+  border: 0;
+  border-radius: 50%;
+  background: var(--color-ink);
+  box-shadow: inset 0 0 0 1px
+    color-mix(in srgb, var(--color-bone) 18%, transparent);
+  color: var(--color-bone);
+  cursor: pointer;
+  visibility: hidden;
+  transform: scale(0) rotate(0.001deg);
+  transition:
+    transform 0.4s cubic-bezier(0.36, 0, 0.66, 0),
+    visibility 0s 0.4s,
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.menu-trigger[data-visible="true"] {
+  visibility: visible;
+  transform: scale(1) rotate(0.001deg);
+  transition:
+    transform 0.4s cubic-bezier(0.34, 1.5, 0.64, 1),
+    visibility 0s,
+    background-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.menu-trigger:hover {
+  background: var(--color-lime);
+  color: var(--color-ink);
+}
+
+.menu-trigger__bars {
+  position: relative;
+  display: block;
+  width: 28%;
+  height: 8%;
+}
+
+.menu-trigger__bars::before,
+.menu-trigger__bars::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  height: 1px;
+  background: currentColor;
+  transform: translateY(-50%);
+}
+
+.menu-trigger__bars::before {
+  top: 0;
+}
+
+.menu-trigger__bars::after {
+  top: 100%;
+}
+
+/*
+ * The player is a square 72% of the trigger. The authored bars occupy 39% of
+ * the 30-unit composition, so this lands them on the old 28%-of-button mark.
+ * The static fallback fills the button itself and disappears once the player
+ * reports paint, so a slow chunk never leaves an empty target.
+ */
+.lottie-mark {
+  display: grid;
+  place-items: center;
+  width: 72%;
+  aspect-ratio: 1;
+  color: inherit;
+  pointer-events: none;
+}
+
+.lottie-mark__fallback {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+
+.lottie-mark__stage,
+.lottie-mark__stage svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.lottie-mark__stage svg path {
+  fill: none !important;
+  stroke: currentColor !important;
+}
+
+.nav-dialog {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  overflow: visible;
+}
+
+.nav-dialog::backdrop {
+  background: linear-gradient(
+    to right,
+    rgb(11 11 10 / 0.3) 40%,
+    rgb(11 11 10) 80%
+  );
+  opacity: 0;
+  transition: opacity 0.8s cubic-bezier(0.7, 0, 0.2, 1);
+}
+
+.nav-dialog[data-state="open"]::backdrop {
+  opacity: 0.35;
+}
+
+.nav-panel {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: 0;
+  z-index: 1;
+  width: auto;
+  min-width: clamp(20rem, 37.5vw, 40.25rem);
+  background: var(--color-ink);
+  transform: translateX(calc(100% + 9vw)) rotate(0.001deg);
+  will-change: transform;
+}
+
+/*
+ * The lip is the whole trick. It sits just outside the panel's leading edge,
+ * is 6vw wide, and is closed with the panel. Inside it, an ellipse 775% wide
+ * and 150% tall reads as one huge arc; collapsing the lip's width to zero
+ * collapses the arc, and the panel's edge straightens out.
+ */
+.nav-lip {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 1px;
+  width: 6vw;
+  pointer-events: none;
+  transform: translateX(-100%);
+}
+
+.nav-lip::before {
+  content: "";
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 0;
+  width: 775%;
+  height: 150%;
+  background: var(--color-ink);
+  border-radius: 50%;
+  transform: translate(-6.5%, -50%);
+}
+
+.nav-close {
+  position: absolute;
+  inset-block-start: var(--nav-inset);
+  inset-inline-end: calc(var(--nav-inset) + var(--scrollbar-comp));
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: clamp(4.5rem, 5.5vw, 5.5rem);
+  aspect-ratio: 1;
+  border: 0;
+  border-radius: 50%;
+  background: var(--color-lime);
+  color: var(--color-ink);
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    color 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.2s ease;
+}
+
+.nav-close:hover {
+  background: color-mix(in srgb, var(--color-lime) 78%, var(--color-bone));
+}
+
+/*
+ * On the way out the close button turns back into the trigger it replaced, so
+ * the swap at the end of the animation is invisible: same dark disc, same two
+ * bars, same corner.
+ */
+.nav-dialog[data-state="closing"] .nav-close {
+  background: var(--color-ink);
+  color: var(--color-bone);
+  box-shadow: inset 0 0 0 1px
+    color-mix(in srgb, var(--color-bone) 18%, transparent);
+}
+
+.nav-close__bars {
+  position: relative;
+  display: block;
+  width: 28%;
+  height: 8%;
+}
+
+.nav-close__bars::before,
+.nav-close__bars::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  top: 50%;
+  height: 1px;
+  background: currentColor;
+  transition:
+    top 0.3s cubic-bezier(0.7, 0, 0.2, 1),
+    transform 0.3s cubic-bezier(0.7, 0, 0.2, 1);
+}
+
+.nav-close__bars::before {
+  transform: translateY(-50%) rotate(45deg);
+}
+
+.nav-close__bars::after {
+  transform: translateY(-50%) rotate(-45deg);
+}
+
+.nav-dialog[data-state="closing"] .nav-close__bars::before {
+  top: 0;
+  transform: translateY(-50%) rotate(0deg);
+}
+
+.nav-dialog[data-state="closing"] .nav-close__bars::after {
+  top: 100%;
+  transform: translateY(-50%) rotate(0deg);
+}
+
+.nav-panel__inner {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-4);
+  height: 100%;
+  padding: clamp(8rem, 14vh, 9rem) max(1.5rem, 7.5vw)
+    clamp(1.25rem, 3.5vh, 2rem);
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.nav-panel .ui-label {
+  margin: 0 0 1.25rem;
+  font-size: var(--text-t-12);
+  line-height: 1;
+  letter-spacing: var(--track-compact);
+}
+
+.nav-rule {
+  height: 1px;
+  margin: 0 0 1.75rem;
+  border: 0;
+  background: color-mix(in srgb, var(--color-bone) 16%, transparent);
+}
+
+.nav-list {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.nav-item {
+  transform: translateX(15vw) rotate(0.001deg);
+  will-change: transform;
+}
+
+.nav-item a {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  padding-block: 0;
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 4vw, 3rem);
+  line-height: 1.4;
+  letter-spacing: var(--text-display--letter-spacing);
+  color: var(--color-bone);
+  text-decoration: none;
+  transition: color 0.25s ease;
+}
+
+.nav-item a:hover {
+  color: var(--color-lime);
+}
+
+/* The current page is the accent, not a marker: the label itself turns lime. */
+.nav-item a[data-active="true"] {
+  color: var(--color-lime);
+}
+
+/* Press feedback — subtle tactile press on interactive elements. */
+.header-cta:active,
+.link-line:active {
+  transform: scale(0.97);
+}
+
+/* Header links carry generous padding, so their line sits inside the box. */
+.site-header__link.link-line {
+  --link-line-offset: 8px;
+  display: inline-flex;
+}
+}

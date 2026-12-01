@@ -73,7 +73,7 @@ test.describe("home hero", () => {
     expect(Math.abs(indent)).toBeLessThanOrEqual(1);
   });
 
-  test("keeps the header and the circle in the first screen", async ({
+  test("keeps the header and the scroll cue in the first screen", async ({
     page,
   }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
@@ -83,9 +83,44 @@ test.describe("home hero", () => {
     await expect(header).toBeVisible();
     await expect(header).toHaveCSS("opacity", "1");
 
-    const circle = await page.locator(".hero-circle").boundingBox();
-    expect(circle).not.toBeNull();
-    expect(circle!.y + circle!.height).toBeLessThanOrEqual(900);
+    const cue = page.locator(".hero-circle");
+    await expect(cue).toHaveCount(1);
+    const box = await cue.boundingBox();
+    expect(box).not.toBeNull();
+    expect(box!.y + box!.height).toBeLessThanOrEqual(900);
+  });
+
+  test("sits the circle cue on the hero's bottom edge", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await ready(page);
+
+    const cue = page.locator(".hero-circle");
+    await expect(cue).toHaveAttribute("aria-label", "Scroll to introduction");
+
+    const box = (await cue.boundingBox())!;
+    expect(box.y + box.height).toBeLessThanOrEqual(900);
+    expect(box.x + box.width / 2).toBeGreaterThan(680);
+    expect(box.x + box.width / 2).toBeLessThan(760);
+  });
+
+  test("scrolls to the intro on click", async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await ready(page);
+
+    const cue = page.locator(".hero-circle");
+    await cue.click();
+    await expect
+      .poll(() =>
+        page.evaluate(() =>
+          Math.abs(
+            Math.round(
+              document.getElementById("intro")!.getBoundingClientRect().top,
+            ),
+          ),
+        ),
+        { timeout: 3000 },
+      )
+      .toBeLessThanOrEqual(2);
   });
 
   test("caps the render scale and pauses off screen", async ({ page }) => {

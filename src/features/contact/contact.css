@@ -1,0 +1,59 @@
+@layer components {
+/*
+ * Field: the control wrapper (.field__control) owns the animated border line
+ * (::after). The control inside renders border: 0 / background: transparent so
+ * there is no double border and no layout shift; the line is painted over the
+ * old border box. --line-p defaults to 1 (SSR / no-JS show the border), JS
+ * sets it to 0 and tweens it to 1 on enter.
+ *
+ * Color changes (focus / invalid) flow through --line-color on the host and
+ * the pseudo transitions its own background-color (defined in
+ * line-reveal.css). Custom properties are NOT transitioned on the host.
+ * --line-w snaps so we never animate layout properties. A visible focus
+ * indicator is retained.
+ */
+.field__control {
+  position: relative;
+  --line-p: 1;
+  --line-color: var(--line-hairline);
+  --line-w: 1px;
+  --line-origin: left;
+  /* Keep a transparent border-bottom of exactly var(--line-w) so the animated
+     line sits on the control's edge and never touches the hint/error text
+     below; it also reserves space so there is no layout shift. */
+  border-bottom: var(--line-w) solid transparent;
+}
+.field__control::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: calc(var(--line-w) * -1);
+  height: var(--line-w);
+  background: var(--line-color);
+  transform: scaleX(var(--line-p));
+  transform-origin: var(--line-origin) center;
+  pointer-events: none;
+}
+.field__control:focus-within {
+  --line-color: var(--color-lime);
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+.field__control[data-invalid="true"] {
+  --line-color: var(--color-lime);
+}
+
+.contact-cta__value {
+  font-size: var(--text-h2);
+  line-height: 1.1;
+  letter-spacing: var(--text-h2--letter-spacing);
+}
+
+.field__control:focus-within {
+  --line-color: var(--color-lime);
+}
+.field__control:has(:focus-visible) {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-offset);
+}
+}

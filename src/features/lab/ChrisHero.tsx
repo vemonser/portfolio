@@ -32,10 +32,11 @@ const PrismaticSlats = dynamic(() => import("@/features/lab/PrismaticSlats"), {
 const HEADLINE = ["MULTI-", "DISCIPLINARY", "DEVELOPER"] as const;
 
 const NOTE = [
-  "ABDELRHMAN SAMY IS A SOFTWARE",
-  "DEVELOPER BUILDING FAST, PRECISE",
-  "INTERFACES FOR THE WEB. BASED",
-  "IN CAIRO.",
+  "ABDELRHMAN SAMY IS A",
+  "SOFTWARE DEVELOPER",
+  "BUILDING FAST, PRECISE",
+  "INTERFACES FOR THE WEB.",
+  "BASED IN CAIRO.",
 ] as const;
 
 /*

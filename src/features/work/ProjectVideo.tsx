@@ -97,13 +97,18 @@ export default function ProjectVideo({
           type={src.endsWith(".mp4") ? "video/mp4" : "video/webm"}
         />
       </video>
+      {/*
+        The recording plays over its own page, and that page is often bone:
+        bone text on a bone frame is invisible. The toggle carries its own
+        scrim instead of trusting whatever frame happens to be behind it.
+      */}
       <Line
         as="button"
         variant="box"
         type="button"
         onClick={toggle}
         aria-controls={videoId}
-        className="absolute bottom-3 right-3 z-10 inline-flex min-h-11 items-center border px-3 py-2 font-label text-t-12 uppercase tracking-[var(--track)] text-bone backdrop-blur-sm transition-colors duration-200 hover:text-lime line-hover-lime"
+        className="absolute bottom-3 right-3 z-10 inline-flex min-h-11 items-center border bg-black/70 px-3 py-2 font-label text-t-12 uppercase tracking-[var(--track)] text-bone backdrop-blur-md transition-colors duration-200 hover:text-lime line-hover-lime"
       >
         {playing ? "Pause recording" : "Play recording"}
       </Line>

@@ -1,0 +1,102 @@
+@layer components {
+/*
+ * Prose: MDX renders plain elements, so its hierarchy has to be described
+ * once here rather than repeated as class names inside the markdown.
+ */
+.prose-blog {
+  padding-block: clamp(2.5rem, 6vw, 4rem);
+  color: var(--color-fg-muted);
+  font-size: var(--text-body);
+  line-height: 1.85;
+}
+
+.prose-blog h2 {
+  margin: 2.4em 0 0.7em;
+  font-family: var(--font-display);
+  font-size: var(--text-h2);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  color: var(--color-bone);
+}
+
+.prose-blog h3 {
+  margin: 2em 0 0.6em;
+  font-family: var(--font-display);
+  font-size: var(--text-h2);
+  font-weight: 600;
+  color: var(--color-bone);
+}
+
+.prose-blog p {
+  margin: 0 0 1.3em;
+}
+
+.prose-blog ul,
+.prose-blog ol {
+  margin: 0 0 1.3em;
+  padding-inline-start: 1.3em;
+}
+
+.prose-blog li {
+  margin-block-end: 0.45em;
+}
+
+.prose-blog li::marker {
+  color: var(--color-lime);
+}
+
+.prose-blog a {
+  color: var(--color-lime);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-thickness: 1px;
+}
+
+.prose-blog blockquote {
+  margin: 1.8em 0;
+  padding-inline-start: 1.25rem;
+  border-inline-start: 2px solid var(--color-lime);
+  color: var(--color-fg-muted);
+}
+
+.prose-blog code {
+  font-family: var(--font-label);
+  font-size: 0.88em;
+  padding: 0.15em 0.35em;
+  border-radius: 3px;
+  background: rgb(245 241 232 / 0.08);
+}
+
+.prose-blog pre {
+  margin: 1.6em 0;
+  padding: 1.25rem;
+  overflow-x: auto;
+  border: 1px solid color-mix(in srgb, var(--color-bone) 12%, transparent);
+  border-radius: 4px;
+  background: var(--color-black);
+}
+
+.prose-blog pre code {
+  padding: 0;
+  background: none;
+}
+
+/* Prose inherits .prose-blog's rhythm and only restates the measure, which is
+   a locale token rather than a fixed rem. */
+.prose-editorial {
+  max-width: var(--measure-body);
+}
+
+/* Reading refinements: no orphaned last words in running copy, and headings
+   that balance rather than leaving one word on the last line. */
+.prose-editorial p,
+.prose-editorial li {
+  text-wrap: pretty;
+}
+
+.prose-editorial h2,
+.prose-editorial h3 {
+  text-wrap: balance;
+}
+}

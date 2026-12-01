@@ -3,11 +3,6 @@ export type ProjectCover = {
   to: string;
 };
 
-export type ProjectSection = {
-  heading: string;
-  body: string;
-};
-
 export type ProjectMediaBlock =
   | { kind: "browser"; src: string; alt: string; caption?: string }
   | {
@@ -31,6 +26,30 @@ export type ProjectMediaBlock =
       caption?: string;
     };
 
+/**
+ * One entry in the case-study stream, in reading order.
+ *
+ * The stream is the only thing the page renders: text and media interleave by
+ * position, so a project can read image → text → devices instead of collecting
+ * every paragraph before every capture.
+ */
+export type ProjectBlock =
+  | { kind: "text"; heading: string; body: string }
+  | {
+      kind: "media";
+      media: ProjectMediaBlock;
+      /** `full` runs to the viewport edges; `contained` uses the content width. */
+      layout?: "contained" | "full";
+    }
+  | {
+      kind: "split";
+      media: ProjectMediaBlock;
+      heading: string;
+      body: string;
+      /** Which side the prose sits on at desktop widths. */
+      side?: "start" | "end";
+    };
+
 export type Project = {
   slug: string;
   title: string;
@@ -45,10 +64,9 @@ export type Project = {
   image?: string;
   /** Second capture, revealed on card hover. */
   imageHover?: string;
-  /** Case-study media stream, in reading order. */
-  media: ProjectMediaBlock[];
+  /** Case-study stream, in reading order. */
+  blocks: ProjectBlock[];
   /** Fallback duotone pair, used only when there is no image. */
   cover: ProjectCover;
   coverAlt: ProjectCover;
-  sections: ProjectSection[];
 };

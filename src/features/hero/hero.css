@@ -176,3 +176,40 @@
     transition: none;
   }
 }
+
+@layer components {
+/*
+ * The wordmark: real HTML text, the LCP element, and the h1.
+ *
+ * It sits on the fold, not through it: the baseline rests on the bottom edge
+ * and one spacing step of padding keeps the caps clear of it at every width.
+ * A negative drop used to push the ink past the edge, which clipped the caps
+ * on 390 and 1440, so it is zero and the padding owns the clearance.
+ */
+.hero-wordmark {
+  --wordmark-drop: 0em;
+
+  display: block;
+  width: 100%;
+  padding: 0;
+  padding-block-end: var(--space-1);
+  text-align: center;
+  white-space: nowrap;
+  font-family: var(--font-display);
+  /* No rem floor above 1.5rem: at 320 the 2rem floor won the comparison and
+     the line was 355px wide in a 320px viewport, so the hero clipped its own
+     name. 8.4vw leaves ~3% air on each side from 381px up. */
+  font-size: clamp(1.5rem, 8.4vw, var(--type-display-max));
+  font-weight: 600;
+  line-height: 0.86;
+  letter-spacing: -0.035em;
+  color: var(--color-bone);
+  margin: 0;
+  margin-block-end: var(--wordmark-drop);
+  text-transform: uppercase;
+  user-select: none;
+  /* The only transform: a small lag as the hero leaves. No filter and no
+     entrance — the type is painted at first paint. */
+  transform: translate3d(0, calc(var(--hero-scroll, 0) * 4vh), 0);
+}
+}

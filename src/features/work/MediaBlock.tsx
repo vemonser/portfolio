@@ -7,6 +7,7 @@ import Parallax from "@/features/ui/Parallax";
 
 import BrowserFrame from "./BrowserFrame";
 import PhoneTrio from "./PhoneTrio";
+import PinnedVideo from "./PinnedVideo";
 import ProjectVideo from "./ProjectVideo";
 import { COVER_ASPECT } from "./cover";
 
@@ -17,10 +18,10 @@ type Props = {
   url?: string;
   priority?: boolean;
   /**
-   * The case-study hero runs to the viewport edges; every other block uses the
-   * one content width. Both are 16:10.
+   * `full` runs to the viewport edges, `contained` uses the content width.
+   * Device line-ups ignore both: they are always a full-width band.
    */
-  bleed?: boolean;
+  layout?: "contained" | "full";
   className?: string;
 };
 
@@ -44,25 +45,23 @@ function Caption({ children }: { children?: string }) {
 /**
  * One block of the case-study stream.
  *
- * There are two widths, and only two: the hero is full-bleed, everything else
- * shares the page's content container. Browser captures and recordings use the
- * same 16:10 frame and the same overflow clip, so a mockup can never spill past
- * its chrome or crop differently from its neighbours.
+ * Three shapes, and only three: a browser capture (the page's own width or
+ * full-bleed), a pinned film that grows as you scroll, and a device line-up
+ * that sits on a full-width band instead of inside a 16:10 box. The frame is
+ * shared so a mockup can never crop differently from its neighbour.
  */
 export default function MediaBlock({
   block,
   title,
   url,
   priority = false,
-  bleed = false,
+  layout = "contained",
   className,
 }: Props) {
-  const width = bleed ? "case-media--bleed" : "case-media--contained";
-
   if (block.kind === "phones") {
     return (
-      <figure className={`${width} ${className ?? ""}`}>
-        <div className="relative flex aspect-[16/10] items-center justify-center overflow-hidden rounded-[1.1rem] border border-[var(--line-hairline)] bg-[var(--surface-raised)] shadow-[inset_0_1px_0_rgb(245_241_232_/_0.06)]">
+      <figure className={`case-phones ${className ?? ""}`}>
+        <div className="case-phones__band">
           <PhoneTrio
             srcs={block.srcs}
             alts={block.alts}
@@ -74,6 +73,22 @@ export default function MediaBlock({
       </figure>
     );
   }
+
+  if (block.kind === "video" && block.pinned) {
+    return (
+      <PinnedVideo
+        src={block.src}
+        poster={block.poster}
+        label={`${title} — scroll-through recording`}
+        width={block.width ?? 1920}
+        height={block.height ?? 1080}
+        caption={block.caption}
+        className={className}
+      />
+    );
+  }
+
+  const width = layout === "full" ? "case-media--bleed" : "case-media--contained";
 
   return (
     <figure className={`${width} ${className ?? ""}`}>

@@ -1,0 +1,12 @@
+@layer components {
+/*
+ * About copy. The first line used to sit inside a tight clip box left by the
+ * split-text pass; the paragraph now owns its leading and a hair of top
+ * padding, so ascenders can never be shaved by the reveal transform.
+ */
+.about-copy {
+  overflow: visible;
+  padding-block-start: 0.08em;
+  text-wrap: pretty;
+}
+}
