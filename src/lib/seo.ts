@@ -17,7 +17,10 @@ type PageInput = {
 };
 
 const OG_IMAGE = {
-  url: "/opengraph-image.jpg",
+  // Versioned so social platforms (which cache the image by URL) refetch the
+  // current capture instead of serving a stale one. Bump `v` when the image
+  // is regenerated.
+  url: "/opengraph-image.jpg?v=2",
   width: 1200,
   height: 630,
   alt: `Abdelrhman — ${siteConfig.roleLabel.toLowerCase()}. The name set over the liquid-chrome hero.`,
