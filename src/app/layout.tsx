@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Inter, JetBrains_Mono } from "next/font/google";
 
 import { copy } from "@/content/copy";
+import { siteConfig } from "@/content/site-config";
 import { socials } from "@/content/socials";
 import ContactChapter from "@/features/contact-cta/ContactChapter";
 import ContactCta from "@/features/contact-cta/ContactCta";
@@ -50,7 +51,7 @@ export const viewport: Viewport = {
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl()),
-  title: `${siteName} — Software developer`,
+  title: `${siteName} — ${siteConfig.roleLabel}`,
   description: copy.meta.description,
   applicationName: siteName,
   authors: [{ name: siteName }],
@@ -109,7 +110,7 @@ export default function RootLayout({
                 "@type": "Person",
                 name: "Abdelrhman Samy",
                 url: siteUrl(),
-                jobTitle: "Frontend Engineer",
+                jobTitle: siteConfig.roleLabel,
                 sameAs: [
                   "https://github.com/vemonser/",
                   "https://www.linkedin.com/in/abdelrhman-samy-366260201/",

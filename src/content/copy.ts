@@ -3,7 +3,13 @@
  * translation runtime; it is now a single English product, so the strings are
  * a typed object rather than a locale-keyed catalogue. Editing copy never
  * requires touching a component.
+ *
+ * The fields that state the role (meta description, hero name, About subtitle,
+ * footer line) are derived from `siteConfig`, the single source of truth, so
+ * the wording can never drift.
  */
+
+import { siteConfig } from "./site-config";
 
 /** Spelled-out counts read as editorial; digits read as a dashboard. */
 const COUNT_WORDS = [
@@ -27,12 +33,11 @@ function countWord(count: number): string {
 export const copy = {
   meta: {
     title: "Abdelrhman",
-    description:
-      "Software developer building fast, precise interfaces for the web.",
+    description: siteConfig.metaDescription,
   },
 
   hero: {
-    name: "software developer",
+    name: siteConfig.roleLabel,
     available: "Available for work",
     location: "Cairo, Egypt",
   },
@@ -50,19 +55,19 @@ export const copy = {
 
   cta: {
     label: "Contact",
-    title: "Let's work together",
+    title: "Let’s work together",
     button: "Get in touch",
     emailLabel: "Email",
     phoneLabel: "WhatsApp",
     email: "abdelrhmansamymoh@gmail.com",
-    phone: "Chat on WhatsApp",
+    phone: "01016669171",
     phoneHref: "https://wa.me/201016669171",
   },
 
   footer: {
     navigation: "Navigation",
     socials: "Socials",
-    edition: "2026 © Edition",
+    edition: siteConfig.footerLine,
     localTime: "Local time",
   },
 
@@ -100,7 +105,7 @@ export const copy = {
   about: {
     label: "About",
     title: "Abdelrhman",
-    lede: "Software developer focused on the places where design, code and language meet.",
+    lede: siteConfig.aboutSubtitle,
     portraitAlt: "Portrait of Abdelrhman Samy",
     initial: "A",
     paragraphs: [
@@ -131,13 +136,13 @@ export const copy = {
 
   contact: {
     label: "Contact",
-    title: "Let's work together",
+    title: "Let’s work together",
     lede: "Tell me what you are building. A short note is enough — I answer every message.",
     detailsLabel: "Direct",
     emailLabel: "Email",
     phoneLabel: "WhatsApp",
     email: "abdelrhmansamymoh@gmail.com",
-    phone: "Chat on WhatsApp",
+    phone: "01016669171",
     phoneHref: "https://wa.me/201016669171",
     form: {
       name: "Name",

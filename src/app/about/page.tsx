@@ -1,5 +1,6 @@
 import { aboutData } from "@/content/about";
 import { copy } from "@/content/copy";
+import { siteConfig } from "@/content/site-config";
 import ChapterLabel from "@/features/ui/ChapterLabel";
 import LinkLine from "@/features/ui/LinkLine";
 import PageFrame from "@/features/ui/PageFrame";
@@ -25,7 +26,16 @@ const focus = ["Interfaces", "Motion", "Performance"];
 const timelineItems = resolveTimeline(aboutData.timeline);
 
 export default function AboutPage() {
-  const { stack, cv } = aboutData;
+  const { cv } = aboutData;
+
+  // The Stack section renders only groups that have items. The optional
+  // "Backend" entry comes from the site config and appears only when filled.
+  const stack = [
+    ...aboutData.stack,
+    ...(siteConfig.backendLine
+      ? [{ label: "Backend", items: [siteConfig.backendLine] }]
+      : []),
+  ].filter((group) => group.items.length > 0);
 
   return (
     <DirectionalTransition>

@@ -62,7 +62,7 @@ export const aboutData: {
     {
       kind: "work",
       period: "2026",
-      role: "Nocteon",
+      role: "Frontend Developer",
       company: "Personal project",
       summary:
         "A 16-module Angular back-office and a Spring Boot API for an Arabic/English commerce platform, built solo.",
@@ -70,10 +70,10 @@ export const aboutData: {
     {
       kind: "work",
       period: "2026 — Present",
-      role: "Freelance Frontend Developer",
+      role: "Frontend Developer",
       company: "Self-employed",
       summary:
-        "Arabic and English sites on Next.js 16 — Al Ghaith, Anom Creative, Advrt and Fambam — shipped direct with clients.",
+        "Arabic and English sites on Next.js 16 — Al Ghaith, Anom Creative, Advrt and FamBam — shipped direct with clients.",
     },
   ],
   stack: [

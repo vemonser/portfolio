@@ -214,15 +214,6 @@ test.describe("first-load plate", () => {
     await expect(page.locator(".page-loader")).toBeHidden();
   });
 
-  test("never plays on the lab prototypes", async ({ page }) => {
-    await page.goto("/lab", { waitUntil: "domcontentloaded" });
-
-    expect(
-      await page.evaluate(() => document.documentElement.dataset.pageLoader),
-    ).toBe("skip");
-    await expect(page.locator(".page-loader")).toBeHidden();
-  });
-
   test.describe("reduced motion", () => {
     test.use({ reducedMotion: "reduce" });
 

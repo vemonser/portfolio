@@ -6,6 +6,7 @@ import gsap from "gsap";
 
 import HeroCircle from "@/features/lab/HeroCircle";
 import { markHeroReady } from "@/features/hero/scene-ready";
+import { siteConfig } from "@/content/site-config";
 import { onPhase, setPhase } from "./heroPhase";
 
 import "./chris-hero.css";
@@ -29,15 +30,9 @@ const PrismaticSlats = dynamic(() => import("@/features/lab/PrismaticSlats"), {
   },
 });
 
-const HEADLINE = ["MULTI-", "DISCIPLINARY", "DEVELOPER"] as const;
+const HEADLINE = siteConfig.heroHeadline;
 
-const NOTE = [
-  "ABDELRHMAN SAMY IS A",
-  "SOFTWARE DEVELOPER",
-  "BUILDING FAST, PRECISE",
-  "INTERFACES FOR THE WEB.",
-  "BASED IN CAIRO.",
-] as const;
+const NOTE = siteConfig.heroDescription;
 
 /*
  * The stagger is one continuous run down the whole headline, not one run per

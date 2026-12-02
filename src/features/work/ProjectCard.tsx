@@ -64,7 +64,9 @@ export default function ProjectCard({ project, index, href }: Props) {
           split="words"
           className="font-label text-label uppercase tracking-[var(--track)] text-warm"
         >
-          {project.role} · {project.year}
+          {project.descriptor && project.descriptor.trim()
+            ? project.descriptor
+            : `${project.role} · ${project.year}`}
         </TextReveal>
 
         {project.stack.length > 0 ? (

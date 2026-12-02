@@ -47,24 +47,24 @@ export default function ContactPage() {
         </TextReveal>
       </div>
 
-      <div className="grid-12 mt-24 items-start">
-        <div className="lg:col-span-4">
-          <dl className="m-0 flex flex-col gap-12">
-            <Line edge="top" className="flex flex-col gap-2 border-t pt-4">
-              <dt className="ui-label">
-                <TextReveal as="span" split="words">{contact.emailLabel}</TextReveal>
-              </dt>
-              <dd className="m-0 break-words text-lede [overflow-wrap:anywhere]">
-                <CopyLink
-                  href={`mailto:${contact.email}`}
-                  className="inline-flex min-h-11 scroll-mt-[8rem] items-center"
-                  reveal
-                >
-                  {contact.email}
-                </CopyLink>
-              </dd>
-            </Line>
+      <div className="mt-16 flex flex-col gap-12">
+        <dl className="m-0 grid gap-6 sm:grid-cols-2">
+          <Line edge="top" className="flex flex-col gap-2 border-t pt-4">
+            <dt className="ui-label">
+              <TextReveal as="span" split="words">{contact.emailLabel}</TextReveal>
+            </dt>
+            <dd className="m-0 break-words text-lede [overflow-wrap:anywhere]">
+              <CopyLink
+                href={`mailto:${contact.email}`}
+                className="inline-flex min-h-11 scroll-mt-[8rem] items-center"
+                reveal
+              >
+                {contact.email}
+              </CopyLink>
+            </dd>
+          </Line>
 
+          {contact.phone ? (
             <Line edge="top" className="flex flex-col gap-2 border-t pt-4">
               <dt className="ui-label">
                 <TextReveal as="span" split="words">{contact.phoneLabel}</TextReveal>
@@ -82,12 +82,12 @@ export default function ContactPage() {
                 </LinkLine>
               </dd>
             </Line>
-          </dl>
-        </div>
+          ) : null}
+        </dl>
 
-        <div className="lg:col-span-7 lg:col-start-6">
+        <Line as="div" edge="top" className="border-t pt-4">
           <ContactForm to={contact.email} labels={contact.form} />
-        </div>
+        </Line>
       </div>
     </PageFrame>
     </DirectionalTransition>

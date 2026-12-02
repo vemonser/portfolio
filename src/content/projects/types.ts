@@ -56,6 +56,12 @@ export type Project = {
   tagline: string;
   role: string;
   year: string;
+  /**
+   * Optional one-line descriptor (client type or my contribution). When set it
+   * replaces the repeated "role · year" meta on cards and the next-project
+   * link; empty falls back to that text.
+   */
+  descriptor?: string;
   /** Empty when the owner has not published a stack for the project. */
   stack: string[];
   /** Live site, when there is one. */

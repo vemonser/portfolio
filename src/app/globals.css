@@ -50,7 +50,9 @@ html.lenis body {
   --color-white: #ffffff;
   --color-forest: #2f4a3c;
   --color-lime: #c6f035;
-  --color-warm: #8a7f72;
+  /* The mono-label colour. Raised from the brief's #8a7f72 so small uppercase
+     labels clear 4.5:1 with headroom on both black and ink surfaces. */
+  --color-warm: #a89c8c;
 
   /*
    * Ink ramp. Three levels, all above 4.5:1 on black, instead of ten ad-hoc
@@ -58,8 +60,8 @@ html.lenis body {
    * metadata. `warm` stays the mono-label colour.
    */
   --color-fg: color-mix(in srgb, var(--color-bone) 82%, transparent);
-  --color-fg-muted: color-mix(in srgb, var(--color-bone) 68%, transparent);
-  --color-fg-subtle: color-mix(in srgb, var(--color-bone) 56%, transparent);
+  --color-fg-muted: color-mix(in srgb, var(--color-bone) 74%, transparent);
+  --color-fg-subtle: color-mix(in srgb, var(--color-bone) 64%, transparent);
 
   /*
    * Five type roles, and only five: display, h2, body, small, mono label.

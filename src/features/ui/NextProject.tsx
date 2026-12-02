@@ -84,7 +84,9 @@ export default function NextProject({ project, label }: Props) {
       </span>
 
       <span className="mt-4 block font-label text-t-14 uppercase tracking-[var(--track)] text-warm">
-        {project.role} · {project.year}
+        {project.descriptor && project.descriptor.trim()
+          ? project.descriptor
+          : `${project.role} · ${project.year}`}
       </span>
     </Link>
   );

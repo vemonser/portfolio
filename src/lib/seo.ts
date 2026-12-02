@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 
+import { siteConfig } from "@/content/site-config";
 import { siteName } from "./site";
 
 type PageInput = {
@@ -19,7 +20,7 @@ const OG_IMAGE = {
   url: "/opengraph-image.jpg",
   width: 1200,
   height: 630,
-  alt: "Abdelrhman — software developer. The name set over the liquid-chrome hero.",
+  alt: `Abdelrhman — ${siteConfig.roleLabel.toLowerCase()}. The name set over the liquid-chrome hero.`,
 };
 
 /**
@@ -77,7 +78,7 @@ export function pageMetadata({
 
 /** Home keeps the name first; every other route leads with its own title. */
 export function homeMetadata(description: string): Metadata {
-  const title = `${siteName} — Software developer`;
+  const title = `${siteName} — ${siteConfig.roleLabel}`;
 
   return {
     title: { absolute: title },

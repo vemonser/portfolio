@@ -39,7 +39,7 @@ test.describe("About timeline", () => {
     await expect(entries.first()).toContainText("OnCreation");
     await expect(entries.first()).toContainText("2023 — 2025");
     await expect(entries.first().locator("a")).toHaveCount(0);
-    await expect(entries.last()).toContainText("Freelance Frontend Developer");
+    await expect(entries.last()).toContainText("Frontend Developer");
     await expect(entries.last()).toContainText("2026 — Present");
 
     // The project entry carries the real capture and the case-study link.

@@ -8,7 +8,9 @@
   letter-spacing: -0.04em;
   text-transform: uppercase;
   white-space: nowrap;
-  color: var(--color-ink);
+  /* Decorative, but clearly visible on a normal-brightness screen: a lift of
+     bone over ink instead of the near-invisible ink-on-black. */
+  color: color-mix(in srgb, var(--color-bone) 30%, var(--color-ink));
 }
 
 /* Footer links carry inline padding so the target clears 44px without moving
