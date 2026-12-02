@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 
 import { copy } from "@/content/copy";
-import { getNextProject, getProject, getProjects } from "@/content/projects";
+import { getNextProject, getProject, getProjects, isDraftProject } from "@/content/projects";
 import ChapterLabel from "@/features/ui/ChapterLabel";
 import LinkLine from "@/features/ui/LinkLine";
 import NextProject from "@/features/ui/NextProject";
@@ -44,7 +44,7 @@ export default async function ProjectPage({ params }: Props) {
   const { slug } = await params;
 
   const project = getProject(slug);
-  if (!project) notFound();
+  if (!project || isDraftProject(project)) notFound();
 
   const next = getNextProject(slug);
   const yearLabel = /^\d+$/.test(project.year)

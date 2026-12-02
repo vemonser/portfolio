@@ -67,7 +67,7 @@ export default function PostIndex({ posts, empty }: Props) {
                 as="p"
                 className="m-0 max-w-[54ch] text-body leading-[1.7] text-fg-muted"
               >
-                {post.excerpt}
+                {post.summary}
               </TextReveal>
             </div>
           </Line>

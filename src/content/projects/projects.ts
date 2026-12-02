@@ -257,4 +257,18 @@ export const projects: Project[] = [
     cover: { from: "#1b3f9e", to: "#f5f1e8" },
     coverAlt: { from: "#f5f1e8", to: "#1b3f9e" },
   },
+  // PLACEHOLDER PROJECT — a draft, so it never ships publicly. Replace every
+  // PLACEHOLDER line with real content, then set `draft: false`.
+  {
+    slug: "placeholder-project",
+    title: "PLACEHOLDER Project",
+    tagline: "PLACEHOLDER — one line about what the project is.",
+    role: "PLACEHOLDER — what you did, starting with the verb.",
+    year: "2026",
+    stack: [],
+    blocks: [],
+    cover: { from: "#2b2b2b", to: "#0b0b0a" },
+    coverAlt: { from: "#0b0b0a", to: "#2b2b2b" },
+    draft: true,
+  },
 ];

@@ -3,8 +3,9 @@ import { describe, expect, it } from "vitest";
 import { fileURLToPath } from "node:url";
 
 import type { ProjectBlock, ProjectMediaBlock } from "./types";
-import { projects } from "./projects";
+import { getProjects } from "./index";
 
+const projects = getProjects();
 const publicRoot = fileURLToPath(new URL("../../../public", import.meta.url));
 
 /** Every media block in the stream, whatever shape carries it. */

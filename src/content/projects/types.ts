@@ -69,4 +69,6 @@ export type Project = {
   /** Fallback duotone pair, used only when there is no image. */
   cover: ProjectCover;
   coverAlt: ProjectCover;
+  /** Drafts are visible in development, excluded in production. */
+  draft?: boolean;
 };

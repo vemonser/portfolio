@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 
 import { CAPTURE_TARGETS } from "../../../scripts/capture-work.mjs";
-import { projects } from "./projects";
+import { getProjects } from "./index";
+
+const projects = getProjects();
 
 describe("capture targets", () => {
   it("match the catalogue slug-for-slug and url-for-url", () => {

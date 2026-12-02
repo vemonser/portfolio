@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 
 import { copy } from "@/content/copy";
-import { getPost, getPosts } from "@/content/blog/posts";
+import { getPost, getPosts, isDraft } from "@/content/blog/posts";
 import { formatPostDate } from "@/features/blog/format";
 import ChapterLabel from "@/features/ui/ChapterLabel";
 import LinkLine from "@/features/ui/LinkLine";
@@ -32,7 +32,7 @@ export async function generateMetadata({ params }: Props) {
 
   return pageMetadata({
     title: post.title,
-    description: post.excerpt,
+    description: post.summary,
     path: `/blog/${slug}`,
     image: null,
     type: "article",
@@ -44,7 +44,7 @@ export default async function BlogPostPage({ params }: Props) {
   const { slug } = await params;
 
   const post = getPost(slug);
-  if (!post) notFound();
+  if (!post || isDraft(post)) notFound();
 
   const { Content } = post;
 
@@ -59,7 +59,7 @@ export default async function BlogPostPage({ params }: Props) {
             "@context": "https://schema.org",
             "@type": "Article",
             headline: post.title,
-            description: post.excerpt,
+            description: post.summary,
             datePublished: post.date,
             author: { "@type": "Person", name: "Abdelrhman Samy" },
             publisher: { "@type": "Person", name: "Abdelrhman Samy" },
@@ -90,7 +90,7 @@ export default async function BlogPostPage({ params }: Props) {
               as="p"
               className="m-0 max-w-[52ch] text-lede text-fg-muted"
             >
-              {post.excerpt}
+              {post.summary}
             </TextReveal>
           </div>
         </div>

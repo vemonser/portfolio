@@ -71,7 +71,7 @@ export default async function Image({
               color: "#b7b0a4",
             }}
           >
-            {post.excerpt}
+            {post.summary}
           </div>
         </div>
 

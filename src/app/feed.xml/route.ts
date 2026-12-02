@@ -21,7 +21,7 @@ export function GET() {
       <link>${base}/blog/${post.slug}</link>
       <guid>${base}/blog/${post.slug}</guid>
       <pubDate>${new Date(post.date).toUTCString()}</pubDate>
-      <description>${escapeXml(post.excerpt)}</description>
+      <description>${escapeXml(post.summary)}</description>
     </item>`,
     )
     .join("\n");
