@@ -2,6 +2,7 @@ import { copy } from "@/content/copy";
 import ContactForm from "@/features/contact/ContactForm";
 import ChapterLabel from "@/features/ui/ChapterLabel";
 import CopyLink from "@/features/ui/CopyLink";
+import LinkLine from "@/features/ui/LinkLine";
 import PageFrame from "@/features/ui/PageFrame";
 import DirectionalTransition from "@/features/transition/DirectionalTransition";
 import TextReveal from "@/features/ui/TextReveal";
@@ -72,13 +73,13 @@ export default function ContactPage() {
                 className="m-0 text-lede"
                 dir="ltr"
               >
-                <CopyLink
+                <LinkLine
                   href={contact.phoneHref}
+                  external
                   className="inline-flex min-h-11 scroll-mt-[8rem] items-center"
-                  reveal
                 >
                   {contact.phone}
-                </CopyLink>
+                </LinkLine>
               </dd>
             </Line>
           </dl>

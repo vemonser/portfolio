@@ -213,6 +213,51 @@ Put a hand-made image at `public/thumbnails/overrides/<slug>.webp` (or
 `.png` / `.jpg` / `.jpeg`). It always wins: the script skips capturing that
 project and builds the card image from your file.
 
+## Content
+
+All editable content lives in `src/content/`. You never edit a component to
+write text.
+
+### Add a project
+
+Edit `src/content/projects/projects.ts` and add one object to the `projects`
+array. Required fields: `slug`, `title`, `tagline`, `role` (a short line that
+starts with what you did), `year`, `stack`, `blocks`, `cover`, `coverAlt`. Add
+`draft: true` to keep it out of production while you write.
+
+### Add a post
+
+Create `src/content/blog/<slug>.mdx`. The frontmatter is the source of truth;
+the body is the content. Reading time is computed from the body length.
+
+| Field | Required | Notes |
+|---|---|---|
+| `title` | yes | The post title. |
+| `slug` | yes | URL segment; must be unique. |
+| `date` | yes | ISO `YYYY-MM-DD`. |
+| `summary` | yes | One sentence; used for the index, meta and RSS. |
+| `tags` | no | `[tag, tag]`. |
+| `projectSlug` | no | Must match an existing project slug. |
+| `draft` | no | `true` hides the post in production. |
+| `cover` | no | Path to a cover image. |
+
+### Publish a draft
+
+Set `draft: false` in the frontmatter (or remove the line). Drafts are visible
+in `pnpm dev` and excluded from the index, sitemap, RSS and direct URLs in
+production.
+
+### Image sizes
+
+- Hero / mockups: `2880×1800` (16:10), WebP.
+- Phone screens: `9:19.5` (tall), WebP.
+
+### Validation
+
+`pnpm build` runs `scripts/validate-content.mjs` and fails with a clear message
+if a post references a missing `projectSlug`, a slug is duplicated, or a
+required field is empty on a non-draft item.
+
 ## Sharing and search
 
 - **One origin** comes from `NEXT_PUBLIC_SITE_URL` (set it in production; Vercel's

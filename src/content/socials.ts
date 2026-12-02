@@ -23,5 +23,5 @@ export const socials: Social[] = [
   { key: "x", label: "X", href: "" },
   { key: "linkedin", label: "LinkedIn", href: "https://www.linkedin.com/in/abdelrhman-samy-366260201/" },
   { key: "instagram", label: "Instagram", href: "" },
-  { key: "whatsapp", label: "WhatsApp", href: "" },
+  { key: "whatsapp", label: "WhatsApp", href: "https://wa.me/201016669171" },
 ];

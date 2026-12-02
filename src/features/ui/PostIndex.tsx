@@ -63,6 +63,15 @@ export default function PostIndex({ posts, empty }: Props) {
                 </Link>
               </h2>
 
+              <div className="flex flex-wrap items-center gap-x-4 gap-y-1 font-label text-t-12 uppercase tracking-[var(--track)] text-warm">
+                {post.tags.map((tag) => (
+                  <span key={tag}>{tag}</span>
+                ))}
+                <span className="text-fg-subtle">
+                  {post.readingMinutes} min read
+                </span>
+              </div>
+
               <TextReveal
                 as="p"
                 className="m-0 max-w-[54ch] text-body leading-[1.7] text-fg-muted"

@@ -53,10 +53,10 @@ export const copy = {
     title: "Let's work together",
     button: "Get in touch",
     emailLabel: "Email",
-    phoneLabel: "Phone",
+    phoneLabel: "WhatsApp",
     email: "abdelrhmansamymoh@gmail.com",
-    phone: "01016669171",
-    phoneHref: "tel:+201016669171",
+    phone: "Chat on WhatsApp",
+    phoneHref: "https://wa.me/201016669171",
   },
 
   footer: {
@@ -135,10 +135,10 @@ export const copy = {
     lede: "Tell me what you are building. A short note is enough — I answer every message.",
     detailsLabel: "Direct",
     emailLabel: "Email",
-    phoneLabel: "Phone",
+    phoneLabel: "WhatsApp",
     email: "abdelrhmansamymoh@gmail.com",
-    phone: "01016669171",
-    phoneHref: "tel:+201016669171",
+    phone: "Chat on WhatsApp",
+    phoneHref: "https://wa.me/201016669171",
     form: {
       name: "Name",
       email: "Email",
@@ -169,6 +169,8 @@ export const copy = {
 
   blogPost: {
     back: "All posts",
+    next: "Next post",
+    related: "Related project",
   },
 } as const;
 

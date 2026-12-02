@@ -1,6 +1,7 @@
 import { copy } from "@/content/copy";
 import ChapterLabel from "@/features/ui/ChapterLabel";
 import CopyLink from "@/features/ui/CopyLink";
+import LinkLine from "@/features/ui/LinkLine";
 import TextReveal from "@/features/ui/TextReveal";
 import RoundButton from "@/features/ui/RoundButton";
 import { displayCta } from "@/features/ui/styles";
@@ -70,13 +71,13 @@ export default function ContactCta() {
                 </TextReveal>
               </dt>
               <dd className="contact-cta__value m-0" dir="ltr">
-                <CopyLink
+                <LinkLine
                   href={cta.phoneHref}
+                  external
                   className="inline-flex min-h-11 items-center"
-                  reveal
                 >
                   {cta.phone}
-                </CopyLink>
+                </LinkLine>
               </dd>
             </Line>
           </dl>

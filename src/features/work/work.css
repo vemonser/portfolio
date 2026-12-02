@@ -92,7 +92,7 @@
   display: flex;
   align-items: flex-end;
   justify-content: center;
-  gap: var(--space-1);
+  gap: var(--space-3);
 }
 
 .phone-trio__item {
