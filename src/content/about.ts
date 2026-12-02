@@ -82,5 +82,7 @@ export const aboutData: {
     { label: "Motion", items: ["GSAP", "Lenis", "three.js"] },
     { label: "Styling", items: ["Tailwind CSS", "Design tokens"] },
   ],
-  cv: "",
+  // Placeholder path: drop the real PDF at public/cv.pdf. The About page
+  // renders the Download CV link only when this is non-empty.
+  cv: "/cv.pdf",
 };
